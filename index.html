@@ -214,6 +214,26 @@
         }
         .animate-pop { animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
 
+        .voice-eq {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 2.5px;
+            height: 14px;
+        }
+        .voice-eq-bar {
+            width: 3px;
+            border-radius: 999px;
+            background: #00f0ff;
+            animation: eqPulse 0.85s ease-in-out infinite;
+        }
+        .voice-eq-bar:nth-child(2) { animation-delay: 0.18s; background: #00ff9d; }
+        .voice-eq-bar:nth-child(3) { animation-delay: 0.36s; background: #ff2a85; }
+        .voice-eq-bar:nth-child(4) { animation-delay: 0.12s; background: #ffd700; }
+        @keyframes eqPulse {
+            0%, 100% { height: 4px; opacity: 0.65; }
+            50% { height: 14px; opacity: 1; }
+        }
+
         .clock-active {
             border-color: var(--neon-emerald) !important;
             box-shadow: 0 0 18px rgba(0, 255, 157, 0.4), inset 0 0 10px rgba(0, 255, 157, 0.15);
@@ -1139,8 +1159,20 @@
             </div>
 
             <div id="rl-content-legends" class="hidden space-y-4">
-                <p class="text-xs sm:text-sm text-cyan-200/85 text-center">Toca el nombre de un ajedrecista famoso para ver su retrato y conocer su historia:</p>
-                <div id="legends-buttons" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5 bg-slate-900/90 border border-cyan-500/30 rounded-2xl px-3.5 py-2.5">
+                    <p class="text-xs sm:text-sm text-cyan-200/90 text-center sm:text-left font-medium">
+                        🎧 Toca un ajedrecista famoso para ver su retrato y escuchar su historia:
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+                        <button onclick="toggleLegendAutoRead()" id="btn-legend-autoread" class="text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/50 px-2.5 py-1 rounded-xl font-bold transition cursor-pointer">
+                            🎙️ Auto-lectura: ON
+                        </button>
+                        <select id="legend-voice-select" onchange="onLegendVoiceChange(this.value)" class="text-[11px] font-bold bg-slate-800 text-cyan-200 px-2.5 py-1 rounded-xl border border-cyan-500/35 outline-none max-w-[195px] truncate" title="Elegir voz natural en español">
+                            <option value="">🗣️ Cargando voces...</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="legends-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
                 <div id="legend-detail-card" class="bg-slate-900/95 border-2 border-cyan-400/50 rounded-3xl p-5 flex flex-col sm:flex-row items-center gap-5 shadow-[0_0_25px_rgba(0,240,255,0.18)]"></div>
             </div>
 
@@ -2781,13 +2813,15 @@
         }
 
         function openRewardsAndLegendsModal(initialTab = 'rewards') {
+            refreshLegendVoicesList();
             renderRewardsGrid();
             renderLegendsGrid();
-            switchRewardsTab(initialTab);
             document.getElementById('rewards-legends-modal').classList.remove('hidden');
+            switchRewardsTab(initialTab);
         }
 
         function closeRewardsAndLegendsModal() {
+            stopLegendNarration(false);
             document.getElementById('rewards-legends-modal').classList.add('hidden');
         }
 
@@ -2802,6 +2836,20 @@
             document.getElementById('rl-tab-legends').className = !isRewards
                 ? 'flex-1 py-2 rounded-lg text-xs font-cyber font-bold bg-cyan-500 text-slate-950 transition'
                 : 'flex-1 py-2 rounded-lg text-xs font-cyber font-bold text-slate-300 hover:bg-slate-800 transition';
+
+            if (isRewards) {
+                stopLegendNarration(false);
+            } else {
+                refreshLegendVoicesList();
+                playStorybookOpenSound();
+                if (legendAutoRead) {
+                    setTimeout(() => {
+                        const modalOpen = !document.getElementById('rewards-legends-modal').classList.contains('hidden');
+                        const onLegends = !document.getElementById('rl-content-legends').classList.contains('hidden');
+                        if (modalOpen && onLegends) speakCurrentLegend(false);
+                    }, 480);
+                }
+            }
         }
 
         function renderRewardsGrid() {
@@ -2827,6 +2875,318 @@
         }
 
         let selectedLegendIdx = 0;
+        let legendAutoRead = localStorage.getItem('muelle_tinto_legend_autoread') !== 'false';
+        let selectedLegendVoiceURI = localStorage.getItem('muelle_tinto_legend_voice') || '';
+        let legendIsSpeaking = false;
+        let legendSpeechSessionId = 0;
+        let legendSpeechPauseTimer = null;
+
+        // =========================================================================
+        // 3B. SONIDOS DE CUENTO Y LECTURA CON VOZ NATURAL PARA AJEDRECISTAS
+        // =========================================================================
+        function playStorybookOpenSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [523.25, 659.25, 783.99, 987.77, 1174.66]; // Arpegio cálido de arpa/celesta
+            const rev = getPianoReverb();
+            notes.forEach((freq, i) => {
+                const start = audioCtx.currentTime + i * 0.068;
+                const osc = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(2600, start);
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, start);
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(freq * 2, start);
+
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.085, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0005, start + 1.15);
+
+                const g2 = audioCtx.createGain();
+                g2.gain.setValueAtTime(0.18, start);
+                osc.connect(filter);
+                osc2.connect(g2);
+                g2.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                if (rev) {
+                    const rs = audioCtx.createGain();
+                    rs.gain.setValueAtTime(0.45, start);
+                    gain.connect(rs);
+                    rs.connect(rev);
+                    rev.connect(audioCtx.destination);
+                }
+                osc.start(start);
+                osc2.start(start);
+                osc.stop(start + 1.2);
+                osc2.stop(start + 1.2);
+            });
+        }
+
+        function playPageTurnSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const now = audioCtx.currentTime;
+
+            // 1. Suave roce de página de libro (ruido filtrado suave)
+            const len = Math.floor(audioCtx.sampleRate * 0.17);
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+                const env = Math.sin((i / len) * Math.PI);
+                data[i] = (Math.random() * 2 - 1) * env * 0.22;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buf;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.setValueAtTime(1600, now);
+            bp.frequency.exponentialRampToValueAtTime(3100, now + 0.15);
+            bp.Q.value = 1.4;
+            const nGain = audioCtx.createGain();
+            nGain.gain.setValueAtTime(0.28, now);
+            noise.connect(bp);
+            bp.connect(nGain);
+            nGain.connect(audioCtx.destination);
+            noise.start(now);
+
+            // 2. Suave toque cálido de ficha de madera + campanilla acústica
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now + 0.04);
+            osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+            g.gain.setValueAtTime(0.0001, now + 0.04);
+            g.gain.linearRampToValueAtTime(0.08, now + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
+            osc.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(now + 0.04);
+            osc.stop(now + 0.48);
+        }
+
+        function playNarrationChime(isEnd = false) {
+            if (!soundEnabled) return;
+            initAudio();
+            const freqs = isEnd ? [659.25, 523.25] : [392.00, 587.33];
+            freqs.forEach((f, i) => {
+                const start = audioCtx.currentTime + i * 0.09;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, start);
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.065, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0005, start + 0.55);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(start);
+                osc.stop(start + 0.58);
+            });
+        }
+
+        function scoreSpanishVoice(v) {
+            const name = (v.name || '').toLowerCase();
+            const lang = (v.lang || '').toLowerCase();
+            if (!lang.startsWith('es')) return -999;
+
+            let score = 0;
+            // Máxima prioridad a voces neurales / naturales / mejoradas
+            if (/online\s*\(natural\)|natural|neural|wavenet|studio/.test(name)) score += 120;
+            if (/enhanced|premium|mejorada|siri/.test(name)) score += 105;
+            if (/google\s+español|google\s+spanish/.test(name)) score += 90;
+
+            // Voces humanas de alta calidad en macOS, iOS, Windows y Android
+            if (/elvira|alvaro|álvaro|mónica|monica|marisol|luciana|paulina|jorge|elena|sofía|sofia|paloma|helena|laura|dalia|salome|ximena/.test(name)) score += 60;
+
+            // Preferencia por español de España (C.E.I.P. Muelle del Tinto, Huelva)
+            if (lang === 'es-es' || lang.startsWith('es-es')) score += 18;
+            else if (lang.startsWith('es-419') || lang.startsWith('es-us') || lang.startsWith('es-mx')) score += 8;
+
+            // Penalizar voces robóticas o de broma
+            if (/espeak|compact|eloquence|reed|shelley|grandma|grandpa|eddy|flo|rocko|sandy|bahh|bells|boing|bubbles|cellos|whisper|zarvox|trinoids|bad news|good news|albert|jester|organ|superstar|wobble/.test(name)) score -= 120;
+
+            if (!v.localService && /online|google|natural|neural/.test(name)) score += 15;
+            return score;
+        }
+
+        function getRankedSpanishVoices() {
+            if (!('speechSynthesis' in window)) return [];
+            const all = window.speechSynthesis.getVoices() || [];
+            return all
+                .filter(v => (v.lang || '').toLowerCase().startsWith('es'))
+                .map(v => ({ voice: v, score: scoreSpanishVoice(v) }))
+                .sort((a, b) => b.score - a.score);
+        }
+
+        function refreshLegendVoicesList() {
+            const sel = document.getElementById('legend-voice-select');
+            const autoBtn = document.getElementById('btn-legend-autoread');
+            if (autoBtn) {
+                autoBtn.textContent = legendAutoRead ? '🎙️ Auto-lectura: ON' : '🎙️ Auto-lectura: OFF';
+                autoBtn.className = legendAutoRead
+                    ? 'text-[11px] bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 border border-emerald-400/50 px-2.5 py-1 rounded-xl font-bold transition cursor-pointer'
+                    : 'text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-600 px-2.5 py-1 rounded-xl font-bold transition cursor-pointer';
+            }
+            if (!sel) return;
+            const ranked = getRankedSpanishVoices();
+            if (ranked.length === 0) {
+                sel.innerHTML = `<option value="">🗣️ Voz del sistema (ES)</option>`;
+                return;
+            }
+            const validSaved = ranked.find(r => r.voice.voiceURI === selectedLegendVoiceURI);
+            if (!validSaved) {
+                selectedLegendVoiceURI = ranked[0].voice.voiceURI;
+            }
+            sel.innerHTML = ranked.map(({ voice, score }) => {
+                const cleanName = voice.name
+                    .replace(/Microsoft\s+/i, '')
+                    .replace(/\s*Online\s*\(Natural\)/i, ' ✨ Natural')
+                    .replace(/\s*-\s*Spanish.*$/i, '');
+                const badge = score >= 90 && !cleanName.includes('Natural') ? ' ✨' : '';
+                return `<option value="${voice.voiceURI}" ${voice.voiceURI === selectedLegendVoiceURI ? 'selected' : ''}>🗣️ ${cleanName}${badge}</option>`;
+            }).join('');
+        }
+
+        function onLegendVoiceChange(uri) {
+            selectedLegendVoiceURI = uri;
+            localStorage.setItem('muelle_tinto_legend_voice', uri);
+            if (legendIsSpeaking) {
+                speakCurrentLegend(false);
+            }
+        }
+
+        function toggleLegendAutoRead() {
+            legendAutoRead = !legendAutoRead;
+            localStorage.setItem('muelle_tinto_legend_autoread', String(legendAutoRead));
+            refreshLegendVoicesList();
+            playSimpleTone(legendAutoRead ? 620 : 420, 0.07);
+        }
+
+        function duckBackgroundMusic(duck) {
+            if (!bgAudioEl || !musicPlaying) return;
+            try {
+                bgAudioEl.volume = duck ? 0.07 : 0.30;
+            } catch (e) {}
+        }
+
+        function stopLegendNarration(playTap = true) {
+            legendSpeechSessionId++;
+            if (legendSpeechPauseTimer) {
+                clearTimeout(legendSpeechPauseTimer);
+                legendSpeechPauseTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            legendIsSpeaking = false;
+            duckBackgroundMusic(false);
+            updateLegendSpeechButtonUI();
+            if (playTap) playSimpleTone(360, 0.06);
+        }
+
+        function updateLegendSpeechButtonUI() {
+            const btn = document.getElementById('btn-legend-speak');
+            const storyBox = document.getElementById('legend-story-text');
+            if (!btn) return;
+            if (legendIsSpeaking) {
+                btn.className = 'inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-cyber font-bold text-xs px-4 py-2 rounded-xl shadow-[0_0_16px_rgba(255,42,133,0.45)] transition cursor-pointer';
+                btn.innerHTML = `<span class="voice-eq"><span class="voice-eq-bar"></span><span class="voice-eq-bar"></span><span class="voice-eq-bar"></span><span class="voice-eq-bar"></span></span> <span>Detener lectura</span>`;
+                if (storyBox) storyBox.classList.add('text-cyan-50', 'bg-cyan-500/10', 'border', 'border-cyan-400/35', 'p-3', 'rounded-2xl');
+            } else {
+                btn.className = 'inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-slate-950 font-cyber font-black text-xs px-4 py-2 rounded-xl shadow-[0_0_15px_rgba(0,240,255,0.35)] transition cursor-pointer';
+                btn.innerHTML = `<span>🔊</span> <span>Escuchar historia</span>`;
+                if (storyBox) storyBox.classList.remove('text-cyan-50', 'bg-cyan-500/10', 'border', 'border-cyan-400/35', 'p-3', 'rounded-2xl');
+            }
+        }
+
+        function toggleLegendNarration() {
+            if (legendIsSpeaking) {
+                stopLegendNarration(true);
+            } else {
+                speakCurrentLegend(true);
+            }
+        }
+
+        function speakCurrentLegend(withChime = true) {
+            if (!('speechSynthesis' in window)) return;
+            const legend = FAMOUS_LEGENDS[selectedLegendIdx];
+            if (!legend) return;
+
+            stopLegendNarration(false);
+            const sessionId = ++legendSpeechSessionId;
+
+            if (withChime) playNarrationChime(false);
+
+            const ranked = getRankedSpanishVoices();
+            const chosenEntry = ranked.find(r => r.voice.voiceURI === selectedLegendVoiceURI) || ranked[0];
+            const chosenVoice = chosenEntry ? chosenEntry.voice : null;
+
+            // Construir guion narrativo natural dividido en frases con pausas humanas
+            const nickname = (legend.years.split('•')[1] || '').trim();
+            const intro = nickname ? `${legend.name}, ${nickname}.` : `${legend.name}.`;
+            const bodySentences = legend.story
+                .split(/(?<=[.!?])\s+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            const sentences = [intro, ...bodySentences];
+
+            legendIsSpeaking = true;
+            duckBackgroundMusic(true);
+            updateLegendSpeechButtonUI();
+
+            let idx = 0;
+            const speakNextSentence = () => {
+                if (sessionId !== legendSpeechSessionId) return;
+                if (idx >= sentences.length) {
+                    legendIsSpeaking = false;
+                    duckBackgroundMusic(false);
+                    updateLegendSpeechButtonUI();
+                    playNarrationChime(true);
+                    return;
+                }
+
+                const utter = new SpeechSynthesisUtterance(sentences[idx]);
+                utter.lang = chosenVoice ? chosenVoice.lang : 'es-ES';
+                if (chosenVoice) utter.voice = chosenVoice;
+                // Cadencia cálida de cuentacuentos, natural y clara para escolares
+                utter.rate = idx === 0 ? 0.93 : 0.96;
+                utter.pitch = 1.02;
+                utter.volume = 1.0;
+
+                utter.onend = () => {
+                    if (sessionId !== legendSpeechSessionId) return;
+                    idx++;
+                    const pauseMs = idx === 1 ? 340 : 230;
+                    legendSpeechPauseTimer = setTimeout(speakNextSentence, pauseMs);
+                };
+                utter.onerror = () => {
+                    if (sessionId !== legendSpeechSessionId) return;
+                    legendIsSpeaking = false;
+                    duckBackgroundMusic(false);
+                    updateLegendSpeechButtonUI();
+                };
+
+                try {
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {
+                    legendIsSpeaking = false;
+                    duckBackgroundMusic(false);
+                    updateLegendSpeechButtonUI();
+                }
+            };
+
+            speakNextSentence();
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => refreshLegendVoicesList();
+            refreshLegendVoicesList();
+        }
 
         async function fetchRealLegendPhoto(wikiTitle) {
             if (legendPhotoCache[wikiTitle]) return legendPhotoCache[wikiTitle];
@@ -2881,10 +3241,15 @@
                             : `<div class="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-cyan-950 to-slate-900 text-cyan-300 text-xs font-bold"><span class="text-4xl animate-pulse">${legend.emoji}</span><span>Cargando foto...</span></div>`
                         }
                     </div>
-                    <div class="space-y-2 text-center sm:text-left">
-                        <span class="inline-block bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold px-3 py-0.5 rounded-full">${legend.years}</span>
+                    <div class="space-y-2.5 text-center sm:text-left flex-1">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
+                            <span class="inline-block bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold px-3 py-0.5 rounded-full">${legend.years}</span>
+                            <button onclick="toggleLegendNarration()" id="btn-legend-speak" class="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-400 hover:from-cyan-400 hover:to-emerald-300 text-slate-950 font-cyber font-black text-xs px-4 py-2 rounded-xl shadow-[0_0_15px_rgba(0,240,255,0.35)] transition cursor-pointer">
+                                <span>🔊</span> <span>Escuchar historia</span>
+                            </button>
+                        </div>
                         <h4 class="font-cyber text-xl sm:text-2xl font-black text-white neon-text-cyan">${legend.name}</h4>
-                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed">${legend.story}</p>
+                        <p id="legend-story-text" class="text-sm sm:text-base text-slate-200 leading-relaxed transition-all">${legend.story}</p>
                     </div>
                 `;
 
@@ -2901,13 +3266,24 @@
                         }
                     }
                 }
+                updateLegendSpeechButtonUI();
             }
         }
 
         function selectLegend(idx) {
             selectedLegendIdx = idx;
-            playSimpleTone(540, 0.08);
+            stopLegendNarration(false);
+            playPageTurnSound();
             renderLegendsGrid();
+            if (legendAutoRead) {
+                setTimeout(() => {
+                    const modalOpen = !document.getElementById('rewards-legends-modal').classList.contains('hidden');
+                    const onLegends = !document.getElementById('rl-content-legends').classList.contains('hidden');
+                    if (modalOpen && onLegends && selectedLegendIdx === idx) {
+                        speakCurrentLegend(false);
+                    }
+                }, 260);
+            }
         }
 
         // =========================================================================
