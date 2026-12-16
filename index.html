@@ -2,8 +2,19 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Club de Ajedrez 3D - C.E.I.P. Muelle del Tinto</title>
+
+    <!-- PWA Manifest & iOS / iPadOS / Android App Icons -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#070b14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ajedrez 3D">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
@@ -39,7 +50,14 @@
                 linear-gradient(90deg, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
             min-height: 100vh;
+            min-height: 100dvh;
             overflow-x: hidden;
+            overscroll-behavior-y: none;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        header {
+            padding-top: env(safe-area-inset-top);
         }
 
         .font-cyber { font-family: 'Orbitron', sans-serif; }
@@ -752,6 +770,10 @@
 
                 <button onclick="openChallengeModal()" class="touch-target text-xs bg-gradient-to-r from-amber-500/25 to-orange-500/25 hover:from-amber-500/40 hover:to-orange-500/40 text-amber-200 border border-amber-400/60 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-[0_0_12px_rgba(251,191,36,0.25)] cursor-pointer" title="Partidas rápidas contrarreloj contra la máquina">
                     <span>⚡</span> <span class="hidden sm:inline">Ponme a Prueba</span>
+                </button>
+
+                <button onclick="handleInstallPwaClick()" id="btn-install-pwa" class="hidden touch-target text-xs bg-gradient-to-r from-cyan-500/30 to-emerald-500/30 hover:from-cyan-500/45 hover:to-emerald-500/45 text-cyan-100 border border-cyan-300/70 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-[0_0_14px_rgba(0,240,255,0.3)] cursor-pointer" title="Instalar como app a pantalla completa en iPad, iPhone, Android o Chromebook">
+                    <span>📲</span> <span class="hidden md:inline">Instalar App</span>
                 </button>
 
                 <button onclick="toggleClassicalMusic()" id="music-toggle" class="touch-target text-xs bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer" title="Música clásica sin copyright">
@@ -1591,6 +1613,37 @@
             <div class="mt-4 bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-3 text-xs text-cyan-200/90 flex items-center gap-2.5">
                 <span class="text-lg">💡</span>
                 <span><strong>Consejo táctil:</strong> Puedes jugar en <strong>🧊 3D</strong> o cambiar a <strong>♟️ 2D</strong> arriba para mover aún más rápido en tablet o Chromebook.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GUÍA RÁPIDA INSTALACIÓN EN IPAD / IPHONE (SAFARI) -->
+    <div id="ios-install-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 animate-pop border-2 border-cyan-400/70 shadow-[0_0_40px_rgba(0,240,255,0.3)]">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700">
+                <div class="flex items-center gap-3">
+                    <img src="./apple-touch-icon.png" alt="Icono Ajedrez 3D" class="w-12 h-12 rounded-2xl border border-cyan-400/60 shadow-lg">
+                    <div>
+                        <h3 class="font-cyber text-base font-black text-cyan-300">INSTALAR APP EN IPAD / IPHONE</h3>
+                        <p class="text-xs text-slate-300">Juega a pantalla completa como una app nativa</p>
+                    </div>
+                </div>
+                <button onclick="closeIosInstallModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-pink-600/40 text-white font-bold cursor-pointer">✕</button>
+            </div>
+            <ol class="space-y-3 text-sm text-slate-200">
+                <li class="flex items-start gap-3 bg-slate-900/85 p-3 rounded-2xl border border-slate-700/80">
+                    <span class="w-7 h-7 rounded-full bg-cyan-500 text-slate-950 font-cyber font-black text-xs flex items-center justify-center shrink-0">1</span>
+                    <span>Pulsa el botón <strong>Compartir</strong> (<span class="text-cyan-300 font-bold">⬆️</span> cuadrado con flecha hacia arriba) en la barra de Safari.</span>
+                </li>
+                <li class="flex items-start gap-3 bg-slate-900/85 p-3 rounded-2xl border border-slate-700/80">
+                    <span class="w-7 h-7 rounded-full bg-emerald-400 text-slate-950 font-cyber font-black text-xs flex items-center justify-center shrink-0">2</span>
+                    <span>Baja y toca <strong>«Añadir a pantalla de inicio»</strong> (<span class="text-emerald-300 font-bold">➕</span>) y luego pulsa <strong>Añadir</strong>.</span>
+                </li>
+            </ol>
+            <div class="mt-5 text-right">
+                <button onclick="closeIosInstallModal()" class="touch-target bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-cyber font-black px-5 py-2.5 rounded-xl text-xs cursor-pointer">
+                    ¡ENTENDIDO! ⚡
+                </button>
             </div>
         </div>
     </div>
@@ -6554,9 +6607,75 @@
             playSimpleTone(500, 0.08);
         }
 
+        // =========================================================================
+        // 12. PWA: REGISTRO DE SERVICE WORKER E INSTALACIÓN (ANDROID / IPAD / IPHONE)
+        // =========================================================================
+        let deferredInstallPrompt = null;
+
+        function isRunningStandalonePwa() {
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                   window.matchMedia('(display-mode: fullscreen)').matches ||
+                   window.navigator.standalone === true;
+        }
+
+        function isIosOrIpadOs() {
+            const ua = navigator.userAgent || '';
+            return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
+
+        function initPwaInstallSupport() {
+            const btn = document.getElementById('btn-install-pwa');
+            if (isRunningStandalonePwa()) {
+                if (btn) btn.classList.add('hidden');
+            } else if (isIosOrIpadOs() && btn) {
+                btn.classList.remove('hidden');
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (btn && !isRunningStandalonePwa()) {
+                    btn.classList.remove('hidden');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                if (btn) btn.classList.add('hidden');
+            });
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+                        console.warn('Service Worker no registrado:', err);
+                    });
+                });
+            }
+        }
+
+        async function handleInstallPwaClick() {
+            playSimpleTone(560, 0.08);
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                try { await deferredInstallPrompt.userChoice; } catch (e) {}
+                deferredInstallPrompt = null;
+                const btn = document.getElementById('btn-install-pwa');
+                if (btn) btn.classList.add('hidden');
+            } else {
+                const modal = document.getElementById('ios-install-modal');
+                if (modal) modal.classList.remove('hidden');
+            }
+        }
+
+        function closeIosInstallModal() {
+            const modal = document.getElementById('ios-install-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
         applyBoardTheme(currentBoardTheme);
         setRenderMode(renderMode, false);
         initChessBuddies();
+        initPwaInstallSupport();
         listenToFirebaseProfiles();
         listenToFirebaseLeaderboard();
         renderLeaderboard();
