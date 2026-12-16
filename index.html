@@ -499,6 +499,84 @@
             100% { opacity: 0; transform: translateY(-24px) scale(1.25); }
         }
 
+        /* PIEZAS DE AJEDREZ 3D ANIMADAS CON OJOS EN LAS ESQUINAS DE CADA APARTADO */
+        .chess-buddy-btn {
+            position: relative;
+            width: 50px;
+            height: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: radial-gradient(circle at 30% 25%, rgba(0, 240, 255, 0.22), rgba(15, 23, 42, 0.78) 72%);
+            border: 1.5px solid rgba(0, 240, 255, 0.45);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 8px rgba(255, 255, 255, 0.16);
+            cursor: pointer;
+            flex-shrink: 0;
+            perspective: 260px;
+            touch-action: manipulation;
+            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+        }
+        .chess-buddy-btn:hover {
+            transform: scale(1.14) translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 240, 255, 0.35), inset 0 1px 10px rgba(255, 255, 255, 0.25);
+        }
+        .chess-buddy-btn:active {
+            transform: scale(0.94);
+        }
+        .chess-buddy-svg {
+            width: 42px;
+            height: 42px;
+            animation: buddyFloat3D 3.4s ease-in-out infinite;
+            transform-style: preserve-3d;
+            filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.55));
+            pointer-events: none;
+        }
+        .chess-buddy-btn[data-buddy="r"] .chess-buddy-svg { animation-delay: -0.7s; }
+        .chess-buddy-btn[data-buddy="b"] .chess-buddy-svg { animation-delay: -1.3s; }
+        .chess-buddy-btn[data-buddy="q"] .chess-buddy-svg { animation-delay: -1.9s; }
+        .chess-buddy-btn[data-buddy="k"] .chess-buddy-svg { animation-delay: -2.4s; }
+        .chess-buddy-btn[data-buddy="p"] .chess-buddy-svg { animation-delay: -0.3s; }
+
+        @keyframes buddyFloat3D {
+            0%, 100% { transform: translateY(0px) rotateY(-12deg) rotateZ(-3deg); }
+            50% { transform: translateY(-4.5px) rotateY(14deg) rotateZ(3.5deg); }
+        }
+        .chess-buddy-btn.laughing .chess-buddy-svg {
+            animation: buddyLaugh 0.32s ease-in-out 4 !important;
+        }
+        @keyframes buddyLaugh {
+            0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+            25% { transform: translateY(-7px) scale(1.12, 0.92) rotate(-9deg); }
+            75% { transform: translateY(-5px) scale(0.95, 1.1) rotate(9deg); }
+        }
+        .buddy-eyes {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: buddyBlink 4.2s ease-in-out infinite;
+        }
+        @keyframes buddyBlink {
+            0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+            46%, 94% { transform: scaleY(0.1); }
+        }
+        .chess-buddy-tip {
+            position: absolute;
+            bottom: -6px;
+            right: -5px;
+            font-size: 10px;
+            background: #ffd700;
+            color: #0f172a;
+            border-radius: 999px;
+            width: 17px;
+            height: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
         /* PANTALLA COMPLETA LIMPIA (PDI / TABLET / CHROMEBOOK) */
         body.clean-board-mode {
             overflow: hidden !important;
@@ -773,7 +851,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">1 Jugador</span>
-                            <span class="text-2xl">🌐🤖</span>
+                            <button type="button" onclick="speakChessJoke('n', event)" class="chess-buddy-btn" data-buddy="n" title="¡Pincha al Caballo para escuchar un chiste de ajedrez!"></button>
                         </div>
                         <h3 class="font-cyber text-lg sm:text-xl font-black text-white mb-1">Online desde Casa o Máquina</h3>
                         <p class="text-xs text-slate-300 mb-4">Entra al vestíbulo para ver quién está en espera online, retar compañeros o jugar contra <strong>La Profe PerdIA</strong>.</p>
@@ -809,7 +887,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">2 Jugadores • Misma Pantalla</span>
-                            <span class="text-2xl">🖥️👥</span>
+                            <button type="button" onclick="speakChessJoke('r', event)" class="chess-buddy-btn" data-buddy="r" title="¡Pincha a la Torre para escuchar un chiste de ajedrez!"></button>
                         </div>
                         <h3 class="font-cyber text-lg sm:text-xl font-black text-emerald-300 mb-1">Duelo 2 Jugadores</h3>
                         <p class="text-xs text-slate-300 mb-3">Elige 1 tablero frente a frente o 2 tableros y escribid vuestros nombres:</p>
@@ -869,13 +947,16 @@
                             <p class="text-xs text-slate-300">Crea un usuario nuevo o entra con tu usuario y PIN de 4 números para conservar siempre tus medallas y puntos.</p>
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-cyan-500/30 text-xs font-bold shrink-0">
-                        <button type="button" onclick="setAuthTab('login')" id="auth-tab-login" class="py-1.5 px-3 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">
-                            🔑 Ya tengo perfil
-                        </button>
-                        <button type="button" onclick="setAuthTab('register')" id="auth-tab-register" class="py-1.5 px-3 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
-                            ✨ Crear usuario nuevo
-                        </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="grid grid-cols-2 gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-cyan-500/30 text-xs font-bold">
+                            <button type="button" onclick="setAuthTab('login')" id="auth-tab-login" class="py-1.5 px-3 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">
+                                🔑 Ya tengo perfil
+                            </button>
+                            <button type="button" onclick="setAuthTab('register')" id="auth-tab-register" class="py-1.5 px-3 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">
+                                ✨ Crear usuario nuevo
+                            </button>
+                        </div>
+                        <button type="button" onclick="speakChessJoke('b', event)" class="chess-buddy-btn" data-buddy="b" title="¡Pincha al Alfil para escuchar un chiste de ajedrez!"></button>
                     </div>
                 </div>
 
@@ -939,18 +1020,21 @@
                             <p class="text-xs text-cyan-200/70">Puntuaciones permanentes del alumnado del colegio</p>
                         </div>
                     </div>
-                    <div class="flex gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700 self-start sm:self-auto">
-                        <button onclick="filterLeaderboard('points')" id="home-tab-points" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">⭐ Puntos</button>
-                        <button onclick="filterLeaderboard('speed')" id="home-tab-speed" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">⚡ Más Rápidos</button>
-                        <select id="home-filter-grade" onchange="renderLeaderboard()" class="text-xs font-bold bg-slate-800 text-cyan-300 px-2 py-1 rounded-lg border border-cyan-500/30 outline-none">
-                            <option value="ALL">Todos los cursos</option>
-                            <option value="1º Primaria">1º Primaria</option>
-                            <option value="2º Primaria">2º Primaria</option>
-                            <option value="3º Primaria">3º Primaria</option>
-                            <option value="4º Primaria">4º Primaria</option>
-                            <option value="5º Primaria">5º Primaria</option>
-                            <option value="6º Primaria">6º Primaria</option>
-                        </select>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <div class="flex gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700">
+                            <button onclick="filterLeaderboard('points')" id="home-tab-points" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">⭐ Puntos</button>
+                            <button onclick="filterLeaderboard('speed')" id="home-tab-speed" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">⚡ Más Rápidos</button>
+                            <select id="home-filter-grade" onchange="renderLeaderboard()" class="text-xs font-bold bg-slate-800 text-cyan-300 px-2 py-1 rounded-lg border border-cyan-500/30 outline-none">
+                                <option value="ALL">Todos los cursos</option>
+                                <option value="1º Primaria">1º Primaria</option>
+                                <option value="2º Primaria">2º Primaria</option>
+                                <option value="3º Primaria">3º Primaria</option>
+                                <option value="4º Primaria">4º Primaria</option>
+                                <option value="5º Primaria">5º Primaria</option>
+                                <option value="6º Primaria">6º Primaria</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="speakChessJoke('k', event)" class="chess-buddy-btn" data-buddy="k" title="¡Pincha al Rey para escuchar un chiste de ajedrez!"></button>
                     </div>
                 </div>
 
@@ -1009,8 +1093,11 @@
                     <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3">
-                            <span class="bg-amber-500/20 text-amber-300 border border-amber-400/50 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">⚡ Contrarreloj vs Máquina</span>
-                            <span class="text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/40 px-2.5 py-0.5 rounded-full">❤️❤️❤️ 3 vidas</span>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="bg-amber-500/20 text-amber-300 border border-amber-400/50 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">⚡ Contrarreloj vs Máquina</span>
+                                <span class="text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/40 px-2.5 py-0.5 rounded-full">❤️❤️❤️ 3 vidas</span>
+                            </div>
+                            <button type="button" onclick="speakChessJoke('n', event)" class="chess-buddy-btn" data-buddy="n" title="¡Pincha al Caballo para escuchar un chiste de ajedrez!"></button>
                         </div>
                         <div class="flex items-center gap-3 mb-2">
                             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-500/30 border-2 border-amber-400/70 flex items-center justify-center text-2xl shrink-0 shadow-[0_0_15px_rgba(251,191,36,0.35)]">
@@ -1064,16 +1151,19 @@
                     <div class="absolute -right-8 -top-8 w-36 h-36 bg-pink-500/15 rounded-full blur-2xl pointer-events-none"></div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="bg-pink-500/20 text-pink-300 border border-pink-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">🤖 Partida Clásica IA</span>
-                            <a href="https://www.instagram.com/profeperdia/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-300 hover:text-white bg-gradient-to-r from-pink-500/20 to-purple-500/20 hover:from-pink-500/40 hover:to-amber-500/35 border border-pink-400/50 px-2.5 py-1 rounded-full transition shadow-[0_0_10px_rgba(255,42,133,0.25)]" title="Ver perfil de Instagram de @profeperdIA">
-                                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                                </svg>
-                                <span>@profeperdIA</span>
-                            </a>
+                        <div class="flex items-center justify-between mb-3 gap-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="bg-pink-500/20 text-pink-300 border border-pink-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">🤖 Partida Clásica IA</span>
+                                <a href="https://www.instagram.com/profeperdia/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-300 hover:text-white bg-gradient-to-r from-pink-500/20 to-purple-500/20 hover:from-pink-500/40 hover:to-amber-500/35 border border-pink-400/50 px-2.5 py-1 rounded-full transition shadow-[0_0_10px_rgba(255,42,133,0.25)]" title="Ver perfil de Instagram de @profeperdIA">
+                                    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                                    </svg>
+                                    <span>@profeperdIA</span>
+                                </a>
+                            </div>
+                            <button type="button" onclick="speakChessJoke('q', event)" class="chess-buddy-btn" data-buddy="q" title="¡Pincha a la Dama para escuchar un chiste de ajedrez!"></button>
                         </div>
                         <div class="flex items-center gap-3 mb-2">
                             <button type="button" onclick="speakProfePerdiaTip(event)" class="muelle-logo-alive w-14 h-14 rounded-full bg-slate-950 border-2 border-pink-400/80 flex items-center justify-center shadow-[0_0_18px_rgba(255,42,133,0.5)] shrink-0 overflow-hidden cursor-pointer" title="¡Toca a La Profe PerdIA para escuchar un consejo!">
@@ -1127,7 +1217,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Online desde Casa o Aula</span>
-                            <span class="text-2xl">🌐</span>
+                            <button type="button" onclick="speakChessJoke('p', event)" class="chess-buddy-btn" data-buddy="p" title="¡Pincha al Peón para escuchar un chiste de ajedrez!"></button>
                         </div>
                         <h3 class="font-cyber text-xl sm:text-2xl font-black text-white neon-text-cyan mb-1.5">Reta a un Compañero</h3>
                         <p class="text-slate-300 text-xs sm:text-sm mb-4">Conéctate en vivo con otro alumno del colegio desde Chromebook o tablet.</p>
@@ -1173,7 +1263,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-3">
                             <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Tablet • Chromebook • PDI</span>
-                            <span class="text-2xl">🖥️👥</span>
+                            <button type="button" onclick="speakChessJoke('r', event)" class="chess-buddy-btn" data-buddy="r" title="¡Pincha a la Torre para escuchar un chiste de ajedrez!"></button>
                         </div>
                         <h3 class="font-cyber text-xl sm:text-2xl font-black text-emerald-300 mb-1.5">Duelo 2 Jugadores</h3>
                         <p class="text-xs sm:text-sm text-emerald-100/80 mb-4">Jugad dos compañeros en la misma pantalla frente a frente (1 tablero) o lado a lado (2 tableros táctiles).</p>
@@ -1203,18 +1293,21 @@
                             <p class="text-xs text-cyan-200/70">Récords oficiales del alumnado en tiempo real</p>
                         </div>
                     </div>
-                    <div class="flex gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700 self-start sm:self-auto">
-                        <button onclick="filterLeaderboard('points')" id="tab-points" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">⭐ Puntos</button>
-                        <button onclick="filterLeaderboard('speed')" id="tab-speed" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">⚡ Más Rápidos</button>
-                        <select id="filter-grade" onchange="renderLeaderboard()" class="text-xs font-bold bg-slate-800 text-cyan-300 px-2 py-1 rounded-lg border border-cyan-500/30 outline-none">
-                            <option value="ALL">Todos los cursos</option>
-                            <option value="1º Primaria">1º Primaria</option>
-                            <option value="2º Primaria">2º Primaria</option>
-                            <option value="3º Primaria">3º Primaria</option>
-                            <option value="4º Primaria">4º Primaria</option>
-                            <option value="5º Primaria">5º Primaria</option>
-                            <option value="6º Primaria">6º Primaria</option>
-                        </select>
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <div class="flex gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-700">
+                            <button onclick="filterLeaderboard('points')" id="tab-points" class="px-3 py-1 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">⭐ Puntos</button>
+                            <button onclick="filterLeaderboard('speed')" id="tab-speed" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800 transition">⚡ Más Rápidos</button>
+                            <select id="filter-grade" onchange="renderLeaderboard()" class="text-xs font-bold bg-slate-800 text-cyan-300 px-2 py-1 rounded-lg border border-cyan-500/30 outline-none">
+                                <option value="ALL">Todos los cursos</option>
+                                <option value="1º Primaria">1º Primaria</option>
+                                <option value="2º Primaria">2º Primaria</option>
+                                <option value="3º Primaria">3º Primaria</option>
+                                <option value="4º Primaria">4º Primaria</option>
+                                <option value="5º Primaria">5º Primaria</option>
+                                <option value="6º Primaria">6º Primaria</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="speakChessJoke('k', event)" class="chess-buddy-btn" data-buddy="k" title="¡Pincha al Rey para escuchar un chiste de ajedrez!"></button>
                     </div>
                 </div>
 
@@ -4620,7 +4713,288 @@
 
         function speakNextFromCurrentMascot() {
             if (currentMascotSource === 'profe') speakProfePerdiaTip();
-            else speakMuelleChessFact();
+            else if (currentMascotSource && currentMascotSource.startsWith('joke_')) {
+                speakChessJoke(currentMascotSource.replace('joke_', ''));
+            } else {
+                speakMuelleChessFact();
+            }
+        }
+
+        // =========================================================================
+        // 5C. PIEZAS DE AJEDREZ 3D CON OJOS Y CHISTES DE AJEDREZ CON VOZ NATURAL
+        // =========================================================================
+        const CHESS_BUDDY_SVGS = {
+            p: `<svg viewBox="0 0 64 64" class="chess-buddy-svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="bpGrad" cx="35%" cy="28%" r="70%">
+                        <stop offset="0%" stop-color="#a5f3fc"/><stop offset="55%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#0e7490"/>
+                    </radialGradient>
+                </defs>
+                <ellipse cx="32" cy="57" rx="18" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+                <path d="M16 54 C16 44, 24 38, 26 32 L38 32 C40 38, 48 44, 48 54 Z" fill="url(#bpGrad)" stroke="#cffafe" stroke-width="1.6"/>
+                <rect x="21" y="30" width="22" height="5" rx="2.5" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+                <circle cx="32" cy="20" r="12.5" fill="url(#bpGrad)" stroke="#cffafe" stroke-width="1.8"/>
+                <ellipse cx="26.5" cy="14" rx="4.5" ry="2.2" fill="#fff" opacity="0.55" transform="rotate(-28 26.5 14)"/>
+                <g class="buddy-eyes">
+                    <ellipse cx="27.5" cy="20" rx="3.4" ry="4" fill="#fff"/><ellipse cx="36.5" cy="20" rx="3.4" ry="4" fill="#fff"/>
+                    <circle cx="28.3" cy="20.4" r="1.9" fill="#0f172a"/><circle cx="37.3" cy="20.4" r="1.9" fill="#0f172a"/>
+                    <circle cx="27.4" cy="19" r="0.8" fill="#fff"/><circle cx="36.4" cy="19" r="0.8" fill="#fff"/>
+                </g>
+                <path d="M28 26 Q32 29.5 36 26" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+            r: `<svg viewBox="0 0 64 64" class="chess-buddy-svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="brGrad" x1="15%" y1="10%" x2="85%" y2="95%">
+                        <stop offset="0%" stop-color="#a7f3d0"/><stop offset="50%" stop-color="#10b981"/><stop offset="100%" stop-color="#065f46"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="32" cy="57" rx="19" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+                <path d="M15 54 L18 47 L21 24 L43 24 L46 47 L49 54 Z" fill="url(#brGrad)" stroke="#d1fae5" stroke-width="1.6"/>
+                <path d="M16 24 L16 11 L23 11 L23 16 L28.5 16 L28.5 11 L35.5 11 L35.5 16 L41 16 L41 11 L48 11 L48 24 Z" fill="url(#brGrad)" stroke="#d1fae5" stroke-width="1.6" stroke-linejoin="round"/>
+                <rect x="17" y="48" width="30" height="4.5" rx="2" fill="#ffd700" stroke="#fff" stroke-width="0.9"/>
+                <rect x="22" y="25" width="4" height="20" rx="2" fill="#fff" opacity="0.28"/>
+                <g class="buddy-eyes">
+                    <ellipse cx="27" cy="34" rx="3.6" ry="4.2" fill="#fff"/><ellipse cx="37" cy="34" rx="3.6" ry="4.2" fill="#fff"/>
+                    <circle cx="27.8" cy="34.5" r="2" fill="#0f172a"/><circle cx="37.8" cy="34.5" r="2" fill="#0f172a"/>
+                    <circle cx="26.8" cy="33" r="0.9" fill="#fff"/><circle cx="36.8" cy="33" r="0.9" fill="#fff"/>
+                </g>
+                <path d="M27.5 41.5 Q32 45 36.5 41.5" fill="none" stroke="#0f172a" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>`,
+            n: `<svg viewBox="0 0 64 64" class="chess-buddy-svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="bnGrad" x1="15%" y1="10%" x2="88%" y2="95%">
+                        <stop offset="0%" stop-color="#fde68a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="32" cy="57" rx="19" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+                <path d="M16 54 C17 45, 22 40, 24 33 C18 33, 13 30, 14 25 C15 20, 21 17, 25 14 L27 7 L33 13 C43 14, 50 24, 48 40 L50 54 Z" fill="url(#bnGrad)" stroke="#fef3c7" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M40 16 C45 22, 46 31, 44 41" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+                <rect x="15" y="50" width="35" height="4.5" rx="2.2" fill="#00f0ff" stroke="#fff" stroke-width="0.9"/>
+                <g class="buddy-eyes">
+                    <ellipse cx="27" cy="23.5" rx="3.7" ry="4.2" fill="#fff"/><ellipse cx="35.5" cy="23.5" rx="3.4" ry="4" fill="#fff"/>
+                    <circle cx="26.2" cy="24" r="2" fill="#0f172a"/><circle cx="34.7" cy="24" r="1.9" fill="#0f172a"/>
+                    <circle cx="25.4" cy="22.5" r="0.9" fill="#fff"/><circle cx="33.9" cy="22.5" r="0.8" fill="#fff"/>
+                </g>
+                <path d="M19 29.5 Q24 33 29 30.5" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+            b: `<svg viewBox="0 0 64 64" class="chess-buddy-svg" aria-hidden="true">
+                <defs>
+                    <radialGradient id="bbGrad" cx="35%" cy="25%" r="72%">
+                        <stop offset="0%" stop-color="#ddd6fe"/><stop offset="52%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#4c1d95"/>
+                    </radialGradient>
+                </defs>
+                <ellipse cx="32" cy="57" rx="18" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+                <path d="M17 54 C18 45, 24 41, 25 35 L39 35 C40 41, 46 45, 47 54 Z" fill="url(#bbGrad)" stroke="#ede9fe" stroke-width="1.6"/>
+                <path d="M22 34 C19 24, 24 14, 32 10 C40 14, 45 24, 42 34 Z" fill="url(#bbGrad)" stroke="#ede9fe" stroke-width="1.7"/>
+                <circle cx="32" cy="7.5" r="3.4" fill="#ffd700" stroke="#fff" stroke-width="1"/>
+                <path d="M35 15 L41 21" stroke="#ffd700" stroke-width="2.2" stroke-linecap="round"/>
+                <rect x="21" y="34" width="22" height="4.5" rx="2.2" fill="#00f0ff" stroke="#fff" stroke-width="0.9"/>
+                <g class="buddy-eyes">
+                    <ellipse cx="27.5" cy="24" rx="3.4" ry="4" fill="#fff"/><ellipse cx="36.5" cy="24" rx="3.4" ry="4" fill="#fff"/>
+                    <circle cx="28.2" cy="24.4" r="1.9" fill="#0f172a"/><circle cx="37.2" cy="24.4" r="1.9" fill="#0f172a"/>
+                    <circle cx="27.2" cy="23" r="0.8" fill="#fff"/><circle cx="36.2" cy="23" r="0.8" fill="#fff"/>
+                </g>
+                <path d="M28.5 30 Q32 33 35.5 30" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>`,
+            q: `<svg viewBox="0 0 64 64" class="chess-buddy-svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="bqGrad" x1="15%" y1="10%" x2="85%" y2="95%">
+                        <stop offset="0%" stop-color="#fbcfe8"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#9d174d"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="32" cy="57" rx="19" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+                <path d="M16 54 L20 38 L14 19 L24 27 L32 14 L40 27 L50 19 L44 38 L48 54 Z" fill="url(#bqGrad)" stroke="#fce7f3" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="14" cy="17" r="2.7" fill="#ffd700" stroke="#fff" stroke-width="0.8"/>
+                <circle cx="32" cy="11.5" r="3.1" fill="#ffd700" stroke="#fff" stroke-width="0.9"/>
+                <circle cx="50" cy="17" r="2.7" fill="#ffd700" stroke="#fff" stroke-width="0.8"/>
+                <rect x="17" y="48.5" width="30" height="4.5" rx="2.2" fill="#00f0ff" stroke="#fff" stroke-width="0.9"/>
+                <g class="buddy-eyes">
+                    <ellipse cx="27" cy="35" rx="3.6" ry="4.2" fill="#fff"/><ellipse cx="37" cy="35" rx="3.6" ry="4.2" fill="#fff"/>
+                    <circle cx="27.6" cy="35.3" r="2" fill="#0f172a"/><circle cx="37.6" cy="35.3" r="2" fill="#0f172a"/>
+                    <circle cx="26.6" cy="33.8" r="0.9" fill="#fff"/><circle cx="36.6" cy="33.8" r="0.9" fill="#fff"/>
+                </g>
+                <path d="M27.5 42.2 Q32 46 36.5 42.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            </svg>`,
+            k: `<svg viewBox="0 0 64 64" class="chess-buddy-svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="bkGrad" x1="15%" y1="10%" x2="85%" y2="95%">
+                        <stop offset="0%" stop-color="#fef08a"/><stop offset="48%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="32" cy="57" rx="19.5" ry="4.5" fill="rgba(0,0,0,0.45)"/>
+                <path d="M32 6 L32 16 M27 10.5 L37 10.5" stroke="#ffd700" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M16 54 L20 38 C15 32, 16 21, 24 19 C28 18, 30 20, 32 22 C34 20, 36 18, 40 19 C48 21, 49 32, 44 38 L48 54 Z" fill="url(#bkGrad)" stroke="#fef9c3" stroke-width="1.6" stroke-linejoin="round"/>
+                <rect x="17" y="48.5" width="30" height="4.5" rx="2.2" fill="#00f0ff" stroke="#fff" stroke-width="0.9"/>
+                <g class="buddy-eyes">
+                    <ellipse cx="27" cy="33.5" rx="3.6" ry="4.2" fill="#fff"/><ellipse cx="37" cy="33.5" rx="3.6" ry="4.2" fill="#fff"/>
+                    <circle cx="27.7" cy="34" r="2" fill="#0f172a"/><circle cx="37.7" cy="34" r="2" fill="#0f172a"/>
+                    <circle cx="26.7" cy="32.5" r="0.9" fill="#fff"/><circle cx="36.7" cy="32.5" r="0.9" fill="#fff"/>
+                </g>
+                <path d="M27.5 41 Q32 44.5 36.5 41" fill="none" stroke="#422006" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>`
+        };
+
+        const CHESS_BUDDY_NAMES = {
+            p: 'Peón Bromista',
+            r: 'Torre Risueña',
+            n: 'Caballo Saltarín',
+            b: 'Alfil Diagonal',
+            q: 'Dama Estrella',
+            k: 'Rey Chistoso'
+        };
+
+        const CHESS_JOKES = {
+            n: [
+                { title: 'El sobresaliente del Caballo', text: '¿Por qué el Caballo de ajedrez siempre saca un diez en Lengua? ¡Porque siempre se mueve dibujando una ele perfecta!' },
+                { title: 'Campeón de salto', text: '¿Cuál es la pieza de ajedrez que mejor salta a la comba? ¡El Caballo, porque es el único que salta por encima de sus amigos sin tropezar!' },
+                { title: 'Paseo con herraduras', text: '¿Qué le dice un Caballo blanco a un Caballo negro al empezar la partida? ¡Vamos a dar un paseo en ele, pero sin pisarnos las herraduras!' }
+            ],
+            r: [
+                { title: 'La Torre nunca se pierde', text: '¿Por qué la Torre de ajedrez nunca se pierde cuando va de excursión? ¡Porque siempre camina todo recto y jamás gira en diagonal!' },
+                { title: 'Abrazo de castillo', text: '¿Qué le dijo el Rey a la Torre una mañana de invierno? ¡Rápido, hagamos un enroque y dame un abrazo de castillo!' },
+                { title: 'Las Torres inseparables', text: '¿Por qué las dos Torres son tan buenas amigas? ¡Porque cuando se ponen en la misma fila se guardan las espaldas sin pestañear!' }
+            ],
+            p: [
+                { title: 'El gran sueño del Peón', text: '¿Cuál es el mayor sueño de un pequeño Peón? ¡Cruzar todo el tablero pasito a pasito para ponerse una súper corona y convertirse en Dama!' },
+                { title: 'Siempre hacia delante', text: '¿Por qué los Peones nunca usan el espejo retrovisor? ¡Porque son tan valientes que jamás dan un paso atrás!' },
+                { title: 'Desayuno en diagonal', text: '¿Qué dice un Peón cuando captura una pieza rival? ¡Permiso, que yo camino todo recto, pero meriendo de ladito!' }
+            ],
+            b: [
+                { title: 'Alergia al cambio de color', text: '¿Por qué el Alfil de casillas claras nunca ha pisado una casilla oscura? ¡Porque solo tiene billete para viajar por su autopista en diagonal!' },
+                { title: 'Sin atascos en el tablero', text: '¿Qué le dice un Alfil al otro de su equipo? ¡Qué suerte tenemos, tú por tus casillas claras y yo por mis oscuras, nunca nos chocaremos!' },
+                { title: 'Esquiador profesional', text: '¿Por qué el Alfil es el mejor esquiador del tablero? ¡Porque siempre baja haciendo eslalon desde una esquina hasta la otra!' }
+            ],
+            q: [
+                { title: 'La reina de la pista', text: '¿Por qué la Dama es la estrella de todas las fiestas del tablero? ¡Porque sabe bailar recto como la Torre y en diagonal como el Alfil!' },
+                { title: 'Trabajo en equipo', text: '¿Qué dice la Dama cuando la sacan demasiado rápido en la primera jugada? ¡Eh, despacio, que valgo nueve puntos y necesito a mis amigos conmigo!' },
+                { title: 'Pasarela real', text: '¿Por qué todas las piezas saludan cuando pasa la Dama? ¡Porque con nueve puntos de energía ilumina las sesenta y cuatro casillas!' }
+            ],
+            k: [
+                { title: 'Despacio y elegante', text: '¿Por qué el Rey de ajedrez solo mueve una casilla cada vez? ¡Porque con una corona tan brillante y pesada prefiere caminar sin prisas!' },
+                { title: 'El colmo del Rey', text: '¿Cuál es el colmo de un Rey de ajedrez? ¡Tener un castillo enorme con dos Torres y quedarse sin salida en un Jaque Mate!' },
+                { title: 'Siempre con una sonrisa', text: '¿Por qué el Rey nunca se enfada si le dan Jaque Mate? ¡Porque sabe que en dos segundos volvemos a colocar las piezas y empieza otra aventura!' }
+            ]
+        };
+
+        const chessJokeQueues = { p: [], r: [], n: [], b: [], q: [], k: [] };
+
+        function initChessBuddies() {
+            document.querySelectorAll('.chess-buddy-btn[data-buddy]').forEach(btn => {
+                const type = btn.getAttribute('data-buddy');
+                if (CHESS_BUDDY_SVGS[type]) {
+                    btn.innerHTML = `${CHESS_BUDDY_SVGS[type]}<span class="chess-buddy-tip">😂</span>`;
+                }
+            });
+        }
+
+        function playJokeGiggleSound() {
+            if (!soundEnabled) return;
+            initAudio();
+            const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1174.66];
+            notes.forEach((f, i) => {
+                const start = audioCtx.currentTime + i * 0.055;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(f, start);
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.095, start + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0005, start + 0.24);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(start);
+                osc.stop(start + 0.26);
+            });
+        }
+
+        function speakChessJoke(pieceType, ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            const type = CHESS_JOKES[pieceType] ? pieceType : 'n';
+            const joke = pullNextFromQueue(chessJokeQueues[type], CHESS_JOKES[type]);
+
+            // Animar risa en el botón clicado
+            if (ev && ev.currentTarget) {
+                const btn = ev.currentTarget;
+                btn.classList.remove('laughing');
+                void btn.offsetWidth;
+                btn.classList.add('laughing');
+                setTimeout(() => btn.classList.remove('laughing'), 1350);
+            }
+
+            if (ev && ev.clientX) {
+                spawnMascotSparkles(ev.clientX, ev.clientY, ['😂', '♟️', '✨', '😆']);
+            }
+
+            currentMascotSource = 'joke_' + type;
+            stopLegendNarration(false);
+            stopMascotSpeechOnly();
+            playJokeGiggleSound();
+
+            const toast = document.getElementById('mascot-speech-toast');
+            const avatar = document.getElementById('mascot-toast-avatar');
+            const badge = document.getElementById('mascot-toast-badge');
+            const title = document.getElementById('mascot-toast-title');
+            const text = document.getElementById('mascot-toast-text');
+            const eq = document.getElementById('mascot-toast-eq');
+            const nextBtn = document.getElementById('mascot-toast-next');
+
+            toast.style.borderColor = 'rgba(255, 215, 0, 0.8)';
+            avatar.style.borderColor = '#ffd700';
+            avatar.innerHTML = CHESS_BUDDY_SVGS[type];
+            badge.className = 'text-[10px] font-cyber font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/50';
+            badge.textContent = `😂 Chiste • ${CHESS_BUDDY_NAMES[type]}`;
+            title.textContent = joke.title;
+            text.textContent = joke.text;
+            if (nextBtn) nextBtn.textContent = '😂 Otro chiste';
+            if (eq) eq.classList.remove('hidden');
+            toast.classList.remove('hidden');
+
+            if (!('speechSynthesis' in window)) {
+                if (eq) eq.classList.add('hidden');
+                return;
+            }
+
+            const sessionId = ++mascotSpeechSessionId;
+            const ranked = getRankedSpanishVoices();
+            const chosenEntry = ranked.find(r => r.voice.voiceURI === selectedLegendVoiceURI) || ranked[0];
+            const chosenVoice = chosenEntry ? chosenEntry.voice : null;
+
+            const sentences = joke.text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+            mascotIsSpeaking = true;
+            duckBackgroundMusic(true);
+
+            let idx = 0;
+            const speakNext = () => {
+                if (sessionId !== mascotSpeechSessionId) return;
+                if (idx >= sentences.length) {
+                    finishMascotSpeakingVisuals();
+                    return;
+                }
+                const utter = new SpeechSynthesisUtterance(sentences[idx]);
+                utter.lang = chosenVoice ? chosenVoice.lang : 'es-ES';
+                if (chosenVoice) utter.voice = chosenVoice;
+                utter.rate = 0.98;
+                utter.pitch = 1.07; // Tono alegre y simpático para contar chistes
+                utter.volume = 1.0;
+
+                utter.onend = () => {
+                    if (sessionId !== mascotSpeechSessionId) return;
+                    idx++;
+                    // Pausa cómica breve antes del remate del chiste
+                    mascotPauseTimer = setTimeout(speakNext, idx === 1 ? 420 : 220);
+                };
+                utter.onerror = () => {
+                    if (sessionId !== mascotSpeechSessionId) return;
+                    finishMascotSpeakingVisuals();
+                };
+                try {
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {
+                    finishMascotSpeakingVisuals();
+                }
+            };
+
+            setTimeout(speakNext, 260);
         }
 
         // --- MOTOR DE PASEO ANIMADO PARA LA PROFE PERDIA ---
@@ -6182,6 +6556,7 @@
 
         applyBoardTheme(currentBoardTheme);
         setRenderMode(renderMode, false);
+        initChessBuddies();
         listenToFirebaseProfiles();
         listenToFirebaseLeaderboard();
         renderLeaderboard();
