@@ -374,34 +374,243 @@
             body.view-auto #opponent-bar, body.view-auto #player-bar, body.view-auto #chess-clock-container { max-width: 94vw; }
         }
         .face-to-face-p2 { transform: rotate(180deg); }
+
+        /* ANIMACIONES LOGO MUELLE DEL TINTO Y PROFE PERDIA CAMINANDO */
+        @keyframes muelleLogoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); filter: drop-shadow(0 0 10px rgba(0,240,255,0.45)); }
+            35% { transform: translateY(-4px) rotate(-3.5deg) scale(1.03); filter: drop-shadow(0 0 18px rgba(0,255,157,0.65)); }
+            70% { transform: translateY(-2px) rotate(3.5deg) scale(1.02); filter: drop-shadow(0 0 16px rgba(0,240,255,0.6)); }
+        }
+        .muelle-logo-alive {
+            animation: muelleLogoFloat 4.2s ease-in-out infinite;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .muelle-logo-alive:hover {
+            transform: scale(1.1) rotate(-4deg);
+        }
+        .muelle-logo-alive:active {
+            transform: scale(0.95);
+        }
+        .logo-speaking-pulse {
+            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.85), 0 0 28px rgba(255, 42, 133, 0.75) !important;
+        }
+
+        .profe-logo-crop {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.06);
+        }
+
+        #profe-walker {
+            position: fixed;
+            bottom: 14px;
+            left: 0;
+            z-index: 38;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: opacity 0.3s ease;
+            will-change: transform;
+        }
+        #profe-walker .walker-body {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: profeStrideBounce 0.56s ease-in-out infinite;
+        }
+        #profe-walker.paused .walker-body {
+            animation: muelleLogoFloat 2.8s ease-in-out infinite;
+        }
+        #profe-walker.hopping .walker-body {
+            animation: profeHappyHop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 2;
+        }
+        @keyframes profeStrideBounce {
+            0%, 100% { transform: translateY(0px) rotate(-2deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+        @keyframes profeHappyHop {
+            0%, 100% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-20px) scale(1.12); }
+        }
+        @keyframes droneBob {
+            0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+            50% { transform: translate(3px, -5px) rotate(6deg); }
+        }
+        .walker-drone {
+            position: absolute;
+            top: -10px;
+            right: -12px;
+            width: 24px;
+            height: 24px;
+            animation: droneBob 1.9s ease-in-out infinite;
+            pointer-events: none;
+            filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.8));
+        }
+        .walker-legs {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 8px;
+            margin-top: -5px;
+            height: 18px;
+            transition: transform 0.25s ease;
+        }
+        #profe-walker.facing-left .walker-legs {
+            transform: scaleX(-1);
+        }
+        .walker-leg {
+            width: 11px;
+            height: 15px;
+            transform-origin: top center;
+        }
+        .walker-leg-left { animation: legSwingL 0.56s ease-in-out infinite; }
+        .walker-leg-right { animation: legSwingR 0.56s ease-in-out infinite; }
+        #profe-walker.paused .walker-leg { animation: none; transform: rotate(0deg); }
+        @keyframes legSwingL {
+            0%, 100% { transform: rotate(-28deg); }
+            50% { transform: rotate(28deg); }
+        }
+        @keyframes legSwingR {
+            0%, 100% { transform: rotate(28deg); }
+            50% { transform: rotate(-28deg); }
+        }
+        .walker-shadow {
+            width: 44px;
+            height: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 240, 255, 0.45) 0%, rgba(255, 42, 133, 0.15) 60%, transparent 100%);
+            margin-top: -2px;
+        }
+        .walker-sparkle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 37;
+            font-size: 13px;
+            animation: sparkleFade 1.15s ease-out forwards;
+        }
+        @keyframes sparkleFade {
+            0% { opacity: 0.95; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-24px) scale(1.25); }
+        }
+
+        /* PANTALLA COMPLETA LIMPIA (PDI / TABLET / CHROMEBOOK) */
+        body.clean-board-mode {
+            overflow: hidden !important;
+        }
         body.clean-board-mode header,
         body.clean-board-mode footer,
         body.clean-board-mode #game-side-panel,
         body.clean-board-mode #dual-top-controls,
         body.clean-board-mode #opponent-bar,
         body.clean-board-mode #player-bar,
-        body.clean-board-mode #chess-clock-container { display: none !important; }
-        body.clean-board-mode main { max-width: 100vw !important; min-height: 100vh !important; padding: 0.75rem !important; display: flex !important; align-items: center !important; justify-content: center !important; }
-        body.clean-board-mode #game-grid { display: flex !important; justify-content: center !important; width: 100% !important; }
+        body.clean-board-mode #chess-clock-container,
+        body.clean-board-mode #turn-countdown-bar-wrap,
+        body.clean-board-mode #dual-countdown-wrap,
+        body.clean-board-mode .board-3d-hint,
+        body.clean-board-mode #profe-walker,
+        body.clean-board-mode #mascot-speech-toast { display: none !important; }
+
+        body.clean-board-mode main {
+            max-width: 100vw !important;
+            width: 100vw !important;
+            min-height: 100vh !important;
+            height: 100vh !important;
+            padding: 0.75rem !important;
+            margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        body.clean-board-mode #screen-game,
+        body.clean-board-mode #screen-dual-game {
+            max-width: 100vw !important;
+            width: 100% !important;
+            margin: 0 !important;
+        }
+        body.clean-board-mode #game-grid {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+        }
+        body.clean-board-mode #game-grid > div:first-child {
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        body.clean-board-mode #challenge-hud {
+            position: fixed !important;
+            top: 12px !important;
+            left: 12px !important;
+            z-index: 45 !important;
+            width: auto !important;
+            max-width: min(360px, 55vw) !important;
+            margin: 0 !important;
+            padding: 6px 12px !important;
+        }
         body.clean-board-mode .board-wrapper,
-        body.clean-board-mode .chess-board { max-width: min(88vh, 92vw) !important; width: min(88vh, 92vw) !important; }
-        body.clean-board-mode #single-dual-container { max-width: min(82vh, 92vw) !important; width: min(82vh, 92vw) !important; }
-        body.clean-board-mode #dual-boards-container { width: 100% !important; max-width: 96vw !important; }
-        body.clean-board-mode .chess-board-dual { max-width: min(74vh, 44vw) !important; }
+        body.clean-board-mode #board {
+            max-width: min(88vh, 92vw) !important;
+            width: min(88vh, 92vw) !important;
+        }
+        body.clean-board-mode #single-dual-container {
+            max-width: min(76vh, 92vw) !important;
+            width: min(76vh, 92vw) !important;
+            margin: 0 auto !important;
+        }
+        body.clean-board-mode #board-single-dual {
+            max-width: min(74vh, 92vw) !important;
+            width: min(74vh, 92vw) !important;
+        }
+        body.clean-board-mode #single-bar-w,
+        body.clean-board-mode #single-bar-b {
+            padding: 6px 12px !important;
+        }
+        body.clean-board-mode #dual-boards-container {
+            width: 100% !important;
+            max-width: 96vw !important;
+            gap: 1.25rem !important;
+        }
+        body.clean-board-mode #zone-p1,
+        body.clean-board-mode #zone-p2 {
+            padding: 0.75rem !important;
+        }
+        body.clean-board-mode .chess-board-dual {
+            max-width: min(72vh, 43vw) !important;
+            width: min(72vh, 43vw) !important;
+        }
     </style>
 </head>
 <body class="flex flex-col justify-between view-auto">
-    <button id="btn-exit-clean-board" onclick="exitCleanBoardMode()" class="hidden fixed top-3 right-3 z-50 bg-slate-900/90 hover:bg-pink-600 text-cyan-300 hover:text-white border border-cyan-400/50 px-3.5 py-2 rounded-full text-xs font-cyber font-bold shadow-lg backdrop-blur-md cursor-pointer">
-        ✕ Salir pantalla grande
-    </button>
+    <!-- BARRA FLOTANTE MINIMALISTA EN PANTALLA COMPLETA LIMPIA -->
+    <div id="clean-board-toolbar" class="hidden fixed top-3 right-3 z-50 flex items-center gap-1.5 bg-slate-950/85 border border-cyan-400/45 p-1 rounded-full shadow-xl backdrop-blur-md">
+        <button onclick="setRenderMode(renderMode === '3d' ? '2d' : '3d')" id="clean-btn-render" class="touch-target px-3 py-1 rounded-full text-xs font-cyber font-bold bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 transition cursor-pointer" title="Cambiar entre 3D y 2D">
+            🧊 3D
+        </button>
+        <button onclick="toggleCameraView()" id="clean-btn-camera" class="touch-target px-3 py-1 rounded-full text-xs font-cyber font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 transition cursor-pointer" title="Cámara 3D libre o vista cenital">
+            🎥 3D
+        </button>
+        <button id="btn-exit-clean-board" onclick="exitCleanBoardMode()" class="touch-target bg-pink-600/80 hover:bg-pink-500 text-white px-3.5 py-1 rounded-full text-xs font-cyber font-bold transition cursor-pointer">
+            ✕ Salir
+        </button>
+    </div>
 
     <!-- HEADER FUTURISTA CON MENÚ A LA DERECHA -->
     <header class="glass-panel border-b border-cyan-500/30 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3 flex-wrap">
-            <!-- Izquierda: Escudo y Nombre del Colegio -->
-            <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="goHome()">
-                <div class="w-12 h-12 rounded-2xl bg-slate-900/90 border border-cyan-400/50 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.3)] shrink-0 overflow-hidden p-0.5">
-                    <svg viewBox="0 0 120 120" class="w-full h-full">
+            <!-- Izquierda: Escudo Animado (habla al pinchar) + Nombre del Colegio (inicio) -->
+            <div class="flex items-center gap-3 shrink-0">
+                <button type="button" onclick="speakMuelleChessFact(event)" id="header-muelle-logo" class="muelle-logo-alive relative w-12 h-12 rounded-2xl bg-slate-900/90 border border-cyan-400/60 flex items-center justify-center shadow-[0_0_16px_rgba(0,240,255,0.4)] shrink-0 overflow-visible p-0.5 cursor-pointer" title="¡Pincha el escudo del Muelle del Tinto para escuchar una curiosidad o jugada de ajedrez!">
+                    <span class="absolute -top-1.5 -right-1.5 text-[10px] bg-cyan-400 text-slate-950 rounded-full w-4 h-4 flex items-center justify-center font-black shadow">🔊</span>
+                    <svg viewBox="0 0 120 120" class="w-full h-full rounded-xl">
                         <defs>
                             <linearGradient id="cyberGlow" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#00f0ff"/>
@@ -441,12 +650,12 @@
                         <text x="60" y="57" text-anchor="middle" fill="#ffffff" font-family="Fredoka, sans-serif" font-size="22" font-weight="700" style="text-shadow: 0 0 6px #00f0ff;">Muelle</text>
                         <text x="60" y="96" text-anchor="middle" fill="#00f0ff" font-family="Orbitron, sans-serif" font-size="9.5" font-weight="800" letter-spacing="1.5">DEL TINTO</text>
                     </svg>
-                </div>
-                <div>
+                </button>
+                <div class="cursor-pointer" onclick="goHome()" title="Volver al inicio">
                     <h1 class="font-cyber font-extrabold text-sm sm:text-lg tracking-wider text-white neon-text-cyan leading-tight">C.E.I.P. MUELLE DEL TINTO</h1>
                     <p class="header-subtitle text-xs text-cyan-300/90 flex items-center gap-1.5 font-medium">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>Ciber-Club de Ajedrez 3D • La Profe PerdIA</span>
+                        <span>Ciber-Club de Ajedrez 3D/2D • La Profe PerdIA</span>
                     </p>
                 </div>
             </div>
@@ -512,9 +721,12 @@
         <!-- PANTALLA 1: ACCESO DUAL DESDE EL PRINCIPIO -->
         <section id="screen-login" class="max-w-5xl mx-auto w-full space-y-5">
             <div class="text-center">
-                <div class="w-28 h-28 mx-auto mb-2 relative">
-                    <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-400 via-emerald-400 to-pink-500 animate-spin opacity-60 blur-sm" style="animation-duration: 9s;"></div>
-                    <svg viewBox="0 0 160 160" class="w-full h-full relative z-10 drop-shadow-[0_0_15px_rgba(0,240,255,0.5)]">
+                <div class="flex items-center justify-center gap-5 sm:gap-8 mb-3">
+                    <!-- Logo Animado del C.E.I.P. Muelle del Tinto (habla curiosidades locales, nacionales e internacionales) -->
+                    <button type="button" onclick="speakMuelleChessFact(event)" id="hero-muelle-logo" class="muelle-logo-alive w-24 h-24 sm:w-28 sm:h-28 relative cursor-pointer group focus:outline-none" title="¡Pínchame! Te cuento datos curiosos y jugadas de ajedrez">
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-400 via-emerald-400 to-pink-500 animate-spin opacity-65 blur-sm" style="animation-duration: 9s;"></div>
+                        <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap bg-cyan-500 text-slate-950 font-cyber font-black text-[9px] px-2 py-0.5 rounded-full shadow-lg">🔊 ¡Tócame!</span>
+                        <svg viewBox="0 0 160 160" class="w-full h-full relative z-10 drop-shadow-[0_0_15px_rgba(0,240,255,0.5)]">
                         <circle cx="80" cy="80" r="76" fill="#0a1220" stroke="#00f0ff" stroke-width="3"/>
                         <path d="M 22 92 A 59 59 0 0 1 138 92" fill="none" stroke="#00ff9d" stroke-width="3" stroke-dasharray="5 3"/>
                         <g opacity="0.55">
@@ -540,9 +752,19 @@
                         <text x="80" y="76" text-anchor="middle" fill="#ffffff" font-family="Fredoka, sans-serif" font-size="30" font-weight="700" style="text-shadow: 0 0 10px #00f0ff;">Muelle</text>
                         <text x="80" y="128" text-anchor="middle" fill="#00f0ff" font-family="Orbitron, sans-serif" font-size="12.5" font-weight="900" letter-spacing="2">DEL TINTO</text>
                     </svg>
+                    </button>
+
+                    <!-- Logo Real Animado de La Profe PerdIA (habla trucos y motivación) -->
+                    <button type="button" onclick="speakProfePerdiaTip(event)" id="hero-profe-logo" class="muelle-logo-alive w-24 h-24 sm:w-28 sm:h-28 relative cursor-pointer group focus:outline-none" style="animation-delay: -1.8s;" title="¡Pincha a La Profe PerdIA para un consejo mágico de ajedrez!">
+                        <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-pink-500 via-purple-400 to-cyan-400 animate-spin opacity-70 blur-sm" style="animation-duration: 8s;"></div>
+                        <div class="w-full h-full rounded-full overflow-hidden border-2 border-pink-400/90 relative z-10 shadow-[0_0_20px_rgba(255,42,133,0.5)] bg-slate-950">
+                            <img src="profeperdia.jpg" alt="Logo La Profe PerdIA" class="profe-logo-crop">
+                        </div>
+                        <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 z-20 whitespace-nowrap bg-gradient-to-r from-pink-500 to-purple-500 text-white font-cyber font-black text-[9px] px-2 py-0.5 rounded-full shadow-lg">✨ @profeperdIA</span>
+                    </button>
                 </div>
-                <h2 class="font-cyber text-2xl sm:text-3xl font-black text-white neon-text-cyan tracking-wide">ARENA DE AJEDREZ 3D</h2>
-                <p class="text-cyan-200/85 text-sm mt-1">Elige cómo quieres entrar hoy al club del colegio</p>
+                <h2 class="font-cyber text-2xl sm:text-3xl font-black text-white neon-text-cyan tracking-wide">ARENA DE AJEDREZ 3D &amp; 2D</h2>
+                <p class="text-cyan-200/85 text-sm mt-1">Pincha en los escudos para escuchar curiosidades y consejos con voz real 🎙️</p>
             </div>
 
             <div class="grid md:grid-cols-2 gap-6">
@@ -854,33 +1076,9 @@
                             </a>
                         </div>
                         <div class="flex items-center gap-3 mb-2">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/30 to-cyan-500/30 border-2 border-pink-400/70 flex items-center justify-center shadow-[0_0_18px_rgba(255,42,133,0.45)] shrink-0 overflow-hidden p-0.5">
-                                <svg viewBox="0 0 100 100" class="w-full h-full">
-                                    <defs>
-                                        <linearGradient id="bgProfe" x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stop-color="#1e1b4b"/>
-                                            <stop offset="100%" stop-color="#831843"/>
-                                        </linearGradient>
-                                        <linearGradient id="neonRim" x1="0%" y1="0%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#00f0ff"/>
-                                            <stop offset="100%" stop-color="#ff2a85"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <rect width="100" height="100" rx="20" fill="url(#bgProfe)"/>
-                                    <path d="M22 52 C20 24, 34 14, 50 14 C66 14, 80 24, 78 52 C80 68, 76 80, 72 84 L28 84 C24 80, 20 68, 22 52 Z" fill="#1c110a"/>
-                                    <path d="M26 95 C28 76, 38 72, 50 72 C62 72, 72 76, 74 95 Z" fill="#0f172a" stroke="#00f0ff" stroke-width="2"/>
-                                    <path d="M42 72 L50 85 L58 72" fill="#ff2a85"/>
-                                    <path d="M34 44 C34 30, 66 30, 66 44 C66 60, 58 68, 50 68 C42 68, 34 60, 34 44 Z" fill="#f1c29b"/>
-                                    <path d="M33 42 C34 26, 52 22, 67 36 C64 24, 48 18, 36 26 C32 30, 32 37, 33 42 Z" fill="#1c110a"/>
-                                    <rect x="36" y="42" width="12" height="8" rx="3" fill="#0f172a" fill-opacity="0.35" stroke="url(#neonRim)" stroke-width="2.2"/>
-                                    <rect x="52" y="42" width="12" height="8" rx="3" fill="#0f172a" fill-opacity="0.35" stroke="url(#neonRim)" stroke-width="2.2"/>
-                                    <line x1="48" y1="45" x2="52" y2="45" stroke="#00f0ff" stroke-width="2"/>
-                                    <circle cx="42" cy="46" r="1.8" fill="#1e1b4b"/>
-                                    <circle cx="58" cy="46" r="1.8" fill="#1e1b4b"/>
-                                    <path d="M44 57 Q50 62 56 57" fill="none" stroke="#9f1239" stroke-width="2.2" stroke-linecap="round"/>
-                                    <circle cx="32" cy="48" r="3" fill="#00f0ff"/>
-                                </svg>
-                            </div>
+                            <button type="button" onclick="speakProfePerdiaTip(event)" class="muelle-logo-alive w-14 h-14 rounded-full bg-slate-950 border-2 border-pink-400/80 flex items-center justify-center shadow-[0_0_18px_rgba(255,42,133,0.5)] shrink-0 overflow-hidden cursor-pointer" title="¡Toca a La Profe PerdIA para escuchar un consejo!">
+                                <img src="profeperdia.jpg" alt="La Profe PerdIA" class="profe-logo-crop">
+                            </button>
                             <div>
                                 <h3 class="font-cyber text-xl font-bold text-white neon-text-magenta">La Profe PerdIA</h3>
                                 <p class="text-pink-200/80 text-xs">Entrena sin prisas contra la máquina y suma puntos</p>
@@ -1115,26 +1313,12 @@
                 <div id="game-side-panel" class="lg:col-span-5 space-y-4">
                     <div class="glass-panel-magenta rounded-2xl p-4 relative overflow-hidden">
                         <div class="flex items-center gap-3 mb-2">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500/30 to-cyan-400/30 border-2 border-pink-400/70 flex items-center justify-center shadow-[0_0_14px_rgba(255,42,133,0.5)] shrink-0 overflow-hidden p-0.5">
-                                <svg viewBox="0 0 100 100" class="w-full h-full">
-                                    <rect width="100" height="100" rx="20" fill="#1e1b4b"/>
-                                    <path d="M22 52 C20 24, 34 14, 50 14 C66 14, 80 24, 78 52 C80 68, 76 80, 72 84 L28 84 C24 80, 20 68, 22 52 Z" fill="#1c110a"/>
-                                    <path d="M26 95 C28 76, 38 72, 50 72 C62 72, 72 76, 74 95 Z" fill="#0f172a" stroke="#00f0ff" stroke-width="2"/>
-                                    <path d="M42 72 L50 85 L58 72" fill="#ff2a85"/>
-                                    <path d="M34 44 C34 30, 66 30, 66 44 C66 60, 58 68, 50 68 C42 68, 34 60, 34 44 Z" fill="#f1c29b"/>
-                                    <path d="M33 42 C34 26, 52 22, 67 36 C64 24, 48 18, 36 26 C32 30, 32 37, 33 42 Z" fill="#1c110a"/>
-                                    <rect x="36" y="42" width="12" height="8" rx="3" fill="#0f172a" fill-opacity="0.35" stroke="#00f0ff" stroke-width="2.2"/>
-                                    <rect x="52" y="42" width="12" height="8" rx="3" fill="#0f172a" fill-opacity="0.35" stroke="#ff2a85" stroke-width="2.2"/>
-                                    <line x1="48" y1="45" x2="52" y2="45" stroke="#00f0ff" stroke-width="2"/>
-                                    <circle cx="42" cy="46" r="1.8" fill="#1e1b4b"/>
-                                    <circle cx="58" cy="46" r="1.8" fill="#1e1b4b"/>
-                                    <path d="M44 57 Q50 62 56 57" fill="none" stroke="#9f1239" stroke-width="2.2" stroke-linecap="round"/>
-                                    <circle cx="32" cy="48" r="3" fill="#00f0ff"/>
-                                </svg>
-                            </div>
+                            <button type="button" onclick="speakProfePerdiaTip(event)" class="muelle-logo-alive w-14 h-14 rounded-full bg-slate-950 border-2 border-pink-400/80 flex items-center justify-center shadow-[0_0_16px_rgba(255,42,133,0.55)] shrink-0 overflow-hidden cursor-pointer" title="¡Toca a La Profe PerdIA para un consejo con voz!">
+                                <img src="profeperdia.jpg" alt="La Profe PerdIA" class="profe-logo-crop">
+                            </button>
                             <div>
                                 <h4 class="font-cyber font-bold text-sm text-white">La Profe PerdIA</h4>
-                                <span class="text-[11px] text-cyan-300">Asistente de Ajedrez</span>
+                                <span class="text-[11px] text-cyan-300">Asistente de Ajedrez • Tócame 🔊</span>
                             </div>
                         </div>
                         <div id="profe-message" class="bg-slate-900/85 rounded-xl p-3 text-sm text-cyan-100 border border-pink-500/30 min-h-[54px] flex items-center">
@@ -1500,6 +1684,68 @@
         </div>
     </div>
 
+    <!-- MASCOTA CAMINANTE: LA PROFE PERDIA PASEANDO POR LA PANTALLA -->
+    <div id="profe-walker" onclick="onWalkerClick(event)" title="¡Hola! Soy La Profe PerdIA. ¡Pínchame para escuchar consejos y sorpresas de ajedrez!">
+        <div id="walker-mini-bubble" class="hidden mb-1.5 bg-slate-950/90 border border-pink-400/70 text-cyan-200 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg whitespace-nowrap animate-bounce">
+            ✨ ¡Tócame!
+        </div>
+        <div class="walker-body">
+            <!-- Mini dron acompañante inspirado en el logo -->
+            <svg viewBox="0 0 40 40" class="walker-drone" aria-hidden="true">
+                <ellipse cx="9" cy="11" rx="7" ry="2.2" fill="#00f0ff" opacity="0.8"/>
+                <ellipse cx="31" cy="11" rx="7" ry="2.2" fill="#00f0ff" opacity="0.8"/>
+                <rect x="11" y="13" width="18" height="14" rx="7" fill="#e2e8f0" stroke="#00f0ff" stroke-width="1.8"/>
+                <rect x="14" y="16" width="12" height="8" rx="4" fill="#0f172a"/>
+                <circle cx="17.5" cy="20" r="1.6" fill="#00f0ff"/>
+                <circle cx="22.5" cy="20" r="1.6" fill="#00f0ff"/>
+                <path d="M18 22.5 Q20 24 22 22.5" stroke="#00ff9d" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Medallón circular con el logo real de La Profe PerdIA -->
+            <div id="walker-avatar-ring" class="w-16 h-16 rounded-full overflow-hidden border-2 border-pink-400 shadow-[0_0_20px_rgba(255,42,133,0.6),0_0_10px_rgba(0,240,255,0.45)] bg-slate-950 relative">
+                <img src="profeperdia.jpg" alt="La Profe PerdIA caminando" class="profe-logo-crop">
+            </div>
+
+            <!-- Piernas y zapatillas neón animadas caminando -->
+            <div class="walker-legs">
+                <svg viewBox="0 0 20 26" class="walker-leg walker-leg-left" aria-hidden="true">
+                    <path d="M8 0 L8 16" stroke="#00f0ff" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M5 17 C5 15, 16 15, 18 20 C19 23, 16 24, 10 24 L5 24 C3 24, 3 19, 5 17 Z" fill="#ff2a85" stroke="#fff" stroke-width="1.2"/>
+                </svg>
+                <svg viewBox="0 0 20 26" class="walker-leg walker-leg-right" aria-hidden="true">
+                    <path d="M8 0 L8 16" stroke="#ff2a85" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M5 17 C5 15, 16 15, 18 20 C19 23, 16 24, 10 24 L5 24 C3 24, 3 19, 5 17 Z" fill="#00f0ff" stroke="#fff" stroke-width="1.2"/>
+                </svg>
+            </div>
+            <div class="walker-shadow"></div>
+        </div>
+    </div>
+
+    <!-- BOCADILLO FLOTANTE DE VOZ (CURIOSIDADES MUELLE DEL TINTO Y CONSEJOS PROFE PERDIA) -->
+    <div id="mascot-speech-toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 w-[92vw] max-w-md glass-panel rounded-3xl p-4 border-2 border-cyan-400/70 shadow-[0_0_35px_rgba(0,240,255,0.35)] animate-pop">
+        <div class="flex items-start gap-3">
+            <div id="mascot-toast-avatar" class="w-12 h-12 rounded-full overflow-hidden border-2 border-cyan-400 shrink-0 bg-slate-950 flex items-center justify-center"></div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="mascot-toast-badge" class="text-[10px] font-cyber font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">📍 Curiosidad</span>
+                    <button onclick="closeMascotSpeech()" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-pink-600/50 text-slate-200 text-xs font-bold cursor-pointer">✕</button>
+                </div>
+                <h4 id="mascot-toast-title" class="font-cyber text-sm font-black text-white leading-snug">C.E.I.P. Muelle del Tinto</h4>
+                <p id="mascot-toast-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed mt-1"></p>
+                <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-slate-700/70">
+                    <div id="mascot-toast-eq" class="flex items-center gap-2 text-[11px] text-cyan-300 font-bold">
+                        <span class="voice-eq"><span class="voice-eq-bar"></span><span class="voice-eq-bar"></span><span class="voice-eq-bar"></span><span class="voice-eq-bar"></span></span>
+                        <span>Hablando...</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button id="mascot-toast-next" onclick="speakNextFromCurrentMascot()" class="text-[11px] bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 px-2.5 py-1 rounded-xl font-bold transition cursor-pointer">🎲 Otra</button>
+                        <button onclick="stopMascotSpeechOnly()" class="text-[11px] bg-slate-800 hover:bg-pink-600/40 text-pink-200 border border-pink-500/40 px-2.5 py-1 rounded-xl font-bold transition cursor-pointer">⏹️ Parar voz</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <footer class="text-center text-xs text-slate-400 py-3.5 px-4 border-t border-cyan-500/15 mt-6">
         <div class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-2">
             <a href="https://ceipmuelledeltinto.es" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-cyan-300 hover:text-white font-bold bg-cyan-500/10 hover:bg-cyan-500/25 border border-cyan-400/40 px-2.5 py-1 rounded-full transition" title="Visitar la web oficial del C.E.I.P. Muelle del Tinto">
@@ -1633,6 +1879,10 @@
             if (camBtn) {
                 camBtn.classList.toggle('hidden', renderMode === '2d');
             }
+            const cleanRenderBtn = document.getElementById('clean-btn-render');
+            if (cleanRenderBtn) cleanRenderBtn.textContent = renderMode === '3d' ? '🧊 3D' : '♟️ 2D';
+            const cleanCamBtn = document.getElementById('clean-btn-camera');
+            if (cleanCamBtn) cleanCamBtn.classList.toggle('hidden', renderMode === '2d');
 
             ['board', 'board-single-dual', 'board-p1', 'board-p2'].forEach(id => {
                 const el = document.getElementById(id);
@@ -1738,6 +1988,10 @@
             const icon = document.getElementById('camera-view-icon');
             const label = document.getElementById('camera-view-label');
             const hint = document.getElementById('board-3d-hint-main');
+            const cleanCamBtn = document.getElementById('clean-btn-camera');
+            if (cleanCamBtn) {
+                cleanCamBtn.textContent = cameraViewMode === 'top' ? '🛰️ Cenital' : '🎥 3D';
+            }
             if (!btn) return;
             if (cameraViewMode === 'top') {
                 btn.className = 'text-xs bg-cyan-500 text-slate-950 border border-cyan-300 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-[0_0_14px_rgba(0,240,255,0.45)] cursor-pointer';
@@ -3503,6 +3757,7 @@
             const legend = FAMOUS_LEGENDS[selectedLegendIdx];
             if (!legend) return;
 
+            stopMascotSpeechOnly();
             stopLegendNarration(false);
             const sessionId = ++legendSpeechSessionId;
 
@@ -4027,34 +4282,49 @@
             ['auto', 'mobile', 'tablet', 'pdi'].forEach(m => {
                 const btn = document.getElementById('btn-view-' + m);
                 if (btn) {
-                    if (m === mode) btn.className = 'px-2 py-1 rounded-lg bg-cyan-500 text-slate-950 transition';
-                    else btn.className = 'px-2 py-1 rounded-lg text-slate-300 hover:text-white transition';
+                    if (m === mode) btn.className = 'px-2 py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer';
+                    else btn.className = 'px-2 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
                 }
             });
-            const inGame = !document.getElementById('screen-game').classList.contains('hidden') ||
-                           !document.getElementById('screen-dual-game').classList.contains('hidden');
-            if (mode === 'pdi' && inGame) enterCleanBoardMode();
-            else exitCleanBoardMode();
-            setTimeout(resizeAll3DBoards, 60);
+            setTimeout(resizeAll3DBoards, 80);
+        }
+
+        function syncCleanToolbarUI() {
+            const cleanRenderBtn = document.getElementById('clean-btn-render');
+            if (cleanRenderBtn) cleanRenderBtn.textContent = renderMode === '3d' ? '🧊 3D' : '♟️ 2D';
+            const cleanCamBtn = document.getElementById('clean-btn-camera');
+            if (cleanCamBtn) {
+                cleanCamBtn.classList.toggle('hidden', renderMode === '2d');
+                cleanCamBtn.textContent = cameraViewMode === 'top' ? '🛰️ Cenital' : '🎥 3D';
+            }
         }
 
         function enterCleanBoardMode() {
+            stopMascotSpeechOnly();
+            closeMascotSpeech();
             document.body.classList.add('clean-board-mode');
-            const exitBtn = document.getElementById('btn-exit-clean-board');
-            if (exitBtn) exitBtn.classList.remove('hidden');
+            const toolbar = document.getElementById('clean-board-toolbar');
+            if (toolbar) toolbar.classList.remove('hidden');
+            syncCleanToolbarUI();
             const el = document.documentElement;
-            if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-            setTimeout(resizeAll3DBoards, 80);
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+                else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            }
+            setTimeout(resizeAll3DBoards, 100);
+            setTimeout(resizeAll3DBoards, 320);
         }
 
-        function exitCleanBoardMode() {
+        function exitCleanBoardMode(fromEvent = false) {
             document.body.classList.remove('clean-board-mode');
-            const exitBtn = document.getElementById('btn-exit-clean-board');
-            if (exitBtn) exitBtn.classList.add('hidden');
-            if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
-            setTimeout(resizeAll3DBoards, 80);
+            const toolbar = document.getElementById('clean-board-toolbar');
+            if (toolbar) toolbar.classList.add('hidden');
+            if (!fromEvent) {
+                if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+                else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+            setTimeout(resizeAll3DBoards, 100);
+            setTimeout(resizeAll3DBoards, 320);
         }
 
         function toggleFullScreen() {
@@ -4070,6 +4340,386 @@
                 else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
             }
         }
+
+        function onBrowserFullscreenChange() {
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!isFS && document.body.classList.contains('clean-board-mode')) {
+                exitCleanBoardMode(true);
+            }
+            setTimeout(resizeAll3DBoards, 120);
+        }
+        document.addEventListener('fullscreenchange', onBrowserFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', onBrowserFullscreenChange);
+
+        // =========================================================================
+        // 5B. CURIOSIDADES CON VOZ NATURAL (MUELLE DEL TINTO) Y PROFE PERDIA CAMINANDO
+        // =========================================================================
+        const MUELLE_CHESS_FACTS = [
+            {
+                scope: '📍 Local • Huelva y Muelle del Tinto',
+                title: 'El Aula de Jaque del Muelle del Tinto',
+                text: 'En el C.E.I.P. Muelle del Tinto de Huelva el ajedrez es una aventura para entrenar la atención, la memoria y la calma. Igual que el famoso Muelle del Tinto se apoya en pilares firmes sobre la ría, ¡en ajedrez tus peones centrales son los pilares de toda la partida!'
+            },
+            {
+                scope: '📍 Local • Huelva',
+                title: 'Cantera de ajedrez en Huelva',
+                text: 'En Huelva y su provincia se celebran torneos escolares y abiertos internacionales muy queridos donde niñas y niños de Primaria compiten y hacen amigos tablero a tablero. ¡Quién sabe si la próxima campeona de Huelva está hoy entrenando en nuestra clase!'
+            },
+            {
+                scope: '📍 Local • Andalucía',
+                title: 'El programa AulaDjaque en Andalucía',
+                text: 'Cientos de colegios públicos de Andalucía participan en el programa educativo AulaDjaque. Está demostrado que jugar al ajedrez ayuda a pensar antes de actuar, resolver problemas de matemáticas y respetar siempre al rival con una sonrisa.'
+            },
+            {
+                scope: '🇪🇸 Nacional • España',
+                title: 'La Dama moderna nació en España',
+                text: '¿Sabías que hace más de quinientos años la Dama solo podía mover una casilla? Fue en Valencia, España, a finales del siglo quince, cuando nació la Dama moderna con todo su poder actual, ¡revolucionando el ajedrez en todo el mundo!'
+            },
+            {
+                scope: '🇪🇸 Nacional • España',
+                title: 'Ruy López y la Apertura Española',
+                text: 'En el año mil quinientos sesenta y uno, el ajedrecista español Ruy López de Segura escribió uno de los primeros libros modernos de ajedrez. Dio nombre a la famosa Apertura Española: peón a e cuatro, caballo a efe tres y alfil a be cinco. ¡Todavía la juegan todos los campeones!'
+            },
+            {
+                scope: '🇪🇸 Nacional • Andalucía y España',
+                title: 'Linares, el Wimbledon del ajedrez',
+                text: 'Durante décadas, la ciudad andaluza de Linares en Jaén acogió el torneo internacional de ajedrez más famoso del planeta. Los mejores grandes maestros del mundo, como Kasparov, Karpov y Anand, viajaban a España para luchar por ese trofeo.'
+            },
+            {
+                scope: '♟️ Jugada Famosa',
+                title: 'El secreto del Enroque',
+                text: 'El enroque es la única jugada mágica en la que mueves dos piezas a la vez: el Rey salta dos casillas hacia la Torre y la Torre salta por encima de él. Sirve para guardar al Rey en un castillo seguro y sacar la Torre al ataque.'
+            },
+            {
+                scope: '♟️ Jugada Famosa',
+                title: 'Cuidado con el Mate Pastor',
+                text: 'El Mate Pastor es un jaque mate rapidísimo en solo cuatro jugadas atacando la casilla efe siete junto al Rey enemigo con la Dama y el Alfil. El truco para defenderlo es muy fácil: ¡saca tus caballos pronto y bloquea el paso a la Dama!'
+            },
+            {
+                scope: '♟️ Jugada Especial',
+                title: 'La misteriosa Captura al Paso',
+                text: 'Si un peón rival avanza dos casillas de golpe y se coloca justo al lado del tuyo, tienes un poder especial: en ese mismo turno puedes capturarlo en diagonal como si solo hubiera avanzado una casilla. ¡Se llama captura al paso!'
+            },
+            {
+                scope: '🌍 Internacional',
+                title: 'Más partidas que átomos en el universo',
+                text: 'El científico Claude Shannon calculó que existen más partidas posibles de ajedrez que átomos en todo el universo observable. Eso significa que cada partida que juegas en el colegio es única y probablemente nunca antes se haya jugado igual.'
+            },
+            {
+                scope: '🌍 Internacional',
+                title: 'Judit Polgár y Magnus Carlsen',
+                text: 'A nivel internacional, la húngara Judit Polgár rompió récords al convertirse en Gran Maestro con solo quince años, y el noruego Magnus Carlsen lo logró con trece. Ambos demuestran que la curiosidad y la práctica diaria no tienen edad.'
+            },
+            {
+                scope: '🌍 Internacional',
+                title: 'Un juego que nació hace mil quinientos años',
+                text: 'El ajedrez nació en la antigua India con el nombre de Chaturanga, viajó por Persia y el mundo árabe y llegó a Europa a través de España. De hecho, la palabra Jaque Mate viene de la expresión persa Shah Mat, que significa el Rey está sin salida.'
+            }
+        ];
+
+        const PROFE_PERDIA_TIPS = [
+            {
+                scope: '✨ La Profe PerdIA • Estrategia',
+                title: '¡Domina el centro del tablero!',
+                text: '¡Hola! Soy La Profe PerdIA. Un súper consejo: intenta controlar las cuatro casillas del centro desde el principio. ¡Una pieza en el centro tiene el doble de energía que en una esquina!'
+            },
+            {
+                scope: '🔬 La Profe PerdIA • Ciencia y Curiosidad',
+                title: 'Equivocarse también es aprender',
+                text: 'Como dice mi lema: ciencia, curiosidad, sorpresa y aprendizaje real. Si pierdes una pieza, no pasa nada: míralo como un experimento científico para descubrir una jugada mejor la próxima vez.'
+            },
+            {
+                scope: '🐴 La Profe PerdIA • Truco de Jugada',
+                title: 'El poder del Caballo saltarín',
+                text: '¿Sabías que el Caballo es la única pieza capaz de saltar por encima de otras? Además, cada vez que salta cambia de color de casilla: si está en una casilla clara, ¡siempre aterrizará en una oscura!'
+            },
+            {
+                scope: '🛡️ La Profe PerdIA • Defensa Real',
+                title: '¡Protege a tu Rey cuanto antes!',
+                text: 'Antes de lanzar un gran ataque, pregúntate siempre: ¿está seguro mi Rey? Hacer el enroque en las primeras diez jugadas es uno de los mejores hábitos de los grandes maestros.'
+            },
+            {
+                scope: '⚡ La Profe PerdIA • Modo Ponme a Prueba',
+                title: 'Piensa con calma, mueve con chispa',
+                text: 'En el modo Ponme a Prueba tienes el reloj corriendo, pero no muevas sin mirar. Busca primero tres cosas en dos segundos: jaques, capturas y amenazas. ¡Con esa fórmula subirás en el Salón de la Fama!'
+            },
+            {
+                scope: '👑 La Profe PerdIA • Regla de Oro',
+                title: 'Saca tus piezas a jugar en equipo',
+                text: 'No intentes ganar moviendo solo la Dama al principio. En ajedrez, igual que en clase, el trabajo en equipo siempre vence: saca tus caballos y alfiles para que todas tus piezas colaboren juntas.'
+            },
+            {
+                scope: '☕ La Profe PerdIA • Inspiración',
+                title: 'Educar, inspirar y equilibrar',
+                text: 'Café, paciencia y algún plan improvisado... ¡así se conquistan los mejores tableros! Recuerda felicitar siempre a tu compañero al empezar y al terminar la partida. ¡A disfrutar jugando!'
+            }
+        ];
+
+        let muelleFactQueue = [];
+        let profeTipQueue = [];
+        let currentMascotSource = 'muelle'; // 'muelle' | 'profe'
+        let mascotSpeechSessionId = 0;
+        let mascotPauseTimer = null;
+        let mascotIsSpeaking = false;
+
+        function pullNextFromQueue(queue, sourceArr) {
+            if (queue.length === 0) {
+                for (let i = 0; i < sourceArr.length; i++) queue.push(i);
+                for (let i = queue.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [queue[i], queue[j]] = [queue[j], queue[i]];
+                }
+            }
+            return sourceArr[queue.pop()];
+        }
+
+        function spawnMascotSparkles(x, y, symbols = ['✨', '⭐', '♟️', '💡']) {
+            for (let i = 0; i < 6; i++) {
+                const sp = document.createElement('span');
+                sp.className = 'walker-sparkle';
+                sp.textContent = symbols[i % symbols.length];
+                sp.style.left = (x + (Math.random() - 0.5) * 64) + 'px';
+                sp.style.top = (y + (Math.random() - 0.5) * 34) + 'px';
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 1150);
+            }
+        }
+
+        function speakMascotMessage(source, item, clickEvent) {
+            currentMascotSource = source;
+            stopLegendNarration(false);
+            stopMascotSpeechOnly();
+
+            if (clickEvent && clickEvent.clientX) {
+                spawnMascotSparkles(clickEvent.clientX, clickEvent.clientY, source === 'muelle' ? ['✨', '♟️', '🌟', '🌊'] : ['✨', '💡', '⭐', '💖']);
+            }
+
+            playStorybookOpenSound();
+
+            const toast = document.getElementById('mascot-speech-toast');
+            const avatar = document.getElementById('mascot-toast-avatar');
+            const badge = document.getElementById('mascot-toast-badge');
+            const title = document.getElementById('mascot-toast-title');
+            const text = document.getElementById('mascot-toast-text');
+            const eq = document.getElementById('mascot-toast-eq');
+            const nextBtn = document.getElementById('mascot-toast-next');
+
+            if (source === 'muelle') {
+                toast.style.borderColor = 'rgba(0, 240, 255, 0.75)';
+                avatar.style.borderColor = '#00f0ff';
+                avatar.innerHTML = `<span class="text-2xl">🏫</span>`;
+                badge.className = 'text-[10px] font-cyber font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+                if (nextBtn) nextBtn.textContent = '🎲 Otra curiosidad';
+            } else {
+                toast.style.borderColor = 'rgba(255, 42, 133, 0.78)';
+                avatar.style.borderColor = '#ff2a85';
+                avatar.innerHTML = `<img src="profeperdia.jpg" alt="La Profe PerdIA" class="profe-logo-crop">`;
+                badge.className = 'text-[10px] font-cyber font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/45';
+                if (nextBtn) nextBtn.textContent = '💡 Otro consejo';
+            }
+
+            badge.textContent = item.scope;
+            title.textContent = item.title;
+            text.textContent = item.text;
+            if (eq) eq.classList.remove('hidden');
+            toast.classList.remove('hidden');
+
+            // Destello de voz en el escudo/mascota
+            const headerLogo = document.getElementById('header-muelle-logo');
+            const walkerRing = document.getElementById('walker-avatar-ring');
+            if (source === 'muelle' && headerLogo) headerLogo.classList.add('logo-speaking-pulse');
+            if (source === 'profe' && walkerRing) walkerRing.classList.add('logo-speaking-pulse');
+
+            if (!('speechSynthesis' in window)) {
+                if (eq) eq.classList.add('hidden');
+                return;
+            }
+
+            const sessionId = ++mascotSpeechSessionId;
+            const ranked = getRankedSpanishVoices();
+            const chosenEntry = ranked.find(r => r.voice.voiceURI === selectedLegendVoiceURI) || ranked[0];
+            const chosenVoice = chosenEntry ? chosenEntry.voice : null;
+
+            const sentences = [item.title + '.', ...item.text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean)];
+            mascotIsSpeaking = true;
+            duckBackgroundMusic(true);
+
+            let idx = 0;
+            const speakNext = () => {
+                if (sessionId !== mascotSpeechSessionId) return;
+                if (idx >= sentences.length) {
+                    finishMascotSpeakingVisuals();
+                    return;
+                }
+                const utter = new SpeechSynthesisUtterance(sentences[idx]);
+                utter.lang = chosenVoice ? chosenVoice.lang : 'es-ES';
+                if (chosenVoice) utter.voice = chosenVoice;
+                utter.rate = source === 'profe' ? 0.98 : 0.95;
+                utter.pitch = source === 'profe' ? 1.05 : 1.01;
+                utter.volume = 1.0;
+
+                utter.onend = () => {
+                    if (sessionId !== mascotSpeechSessionId) return;
+                    idx++;
+                    mascotPauseTimer = setTimeout(speakNext, idx === 1 ? 300 : 210);
+                };
+                utter.onerror = () => {
+                    if (sessionId !== mascotSpeechSessionId) return;
+                    finishMascotSpeakingVisuals();
+                };
+                try {
+                    window.speechSynthesis.speak(utter);
+                } catch (e) {
+                    finishMascotSpeakingVisuals();
+                }
+            };
+
+            setTimeout(speakNext, 180);
+        }
+
+        function finishMascotSpeakingVisuals() {
+            mascotIsSpeaking = false;
+            duckBackgroundMusic(false);
+            const eq = document.getElementById('mascot-toast-eq');
+            if (eq) eq.classList.add('hidden');
+            const headerLogo = document.getElementById('header-muelle-logo');
+            const walkerRing = document.getElementById('walker-avatar-ring');
+            if (headerLogo) headerLogo.classList.remove('logo-speaking-pulse');
+            if (walkerRing) walkerRing.classList.remove('logo-speaking-pulse');
+        }
+
+        function stopMascotSpeechOnly() {
+            mascotSpeechSessionId++;
+            if (mascotPauseTimer) {
+                clearTimeout(mascotPauseTimer);
+                mascotPauseTimer = null;
+            }
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (e) {}
+            }
+            finishMascotSpeakingVisuals();
+        }
+
+        function closeMascotSpeech() {
+            stopMascotSpeechOnly();
+            const toast = document.getElementById('mascot-speech-toast');
+            if (toast) toast.classList.add('hidden');
+        }
+
+        function speakMuelleChessFact(ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            const fact = pullNextFromQueue(muelleFactQueue, MUELLE_CHESS_FACTS);
+            speakMascotMessage('muelle', fact, ev);
+        }
+
+        function speakProfePerdiaTip(ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
+            const tip = pullNextFromQueue(profeTipQueue, PROFE_PERDIA_TIPS);
+            speakMascotMessage('profe', tip, ev);
+        }
+
+        function speakNextFromCurrentMascot() {
+            if (currentMascotSource === 'profe') speakProfePerdiaTip();
+            else speakMuelleChessFact();
+        }
+
+        // --- MOTOR DE PASEO ANIMADO PARA LA PROFE PERDIA ---
+        let walkerX = 24;
+        let walkerDir = 1;
+        let walkerPausedUntil = 0;
+        let walkerLastFrame = performance.now();
+        let walkerFootstepTimer = 0;
+        const WALKER_GREETINGS = ['✨ ¡Tócame!', '♟️ ¿Un consejo?', '💡 ¡Curiosidad!', '👋 ¡Hola club!'];
+
+        function onWalkerClick(ev) {
+            const el = document.getElementById('profe-walker');
+            if (el) {
+                el.classList.remove('hopping');
+                void el.offsetWidth;
+                el.classList.add('hopping');
+                setTimeout(() => el.classList.remove('hopping'), 1150);
+            }
+            walkerPausedUntil = performance.now() + 4500;
+            speakProfePerdiaTip(ev);
+        }
+
+        function tickProfeWalker(now) {
+            requestAnimationFrame(tickProfeWalker);
+            const el = document.getElementById('profe-walker');
+            if (!el) return;
+
+            const dt = Math.min((now - walkerLastFrame) / 1000, 0.05);
+            walkerLastFrame = now;
+
+            // Ocultar en pantalla completa limpia o si hay un modal abierto encima
+            if (document.body.classList.contains('clean-board-mode')) return;
+
+            const inMatch = !document.getElementById('screen-game').classList.contains('hidden') ||
+                            !document.getElementById('screen-dual-game').classList.contains('hidden');
+            const maxRight = Math.max(40, window.innerWidth - 108);
+
+            // Durante una partida, aparcar suavemente en la esquina izquierda sin distraer
+            if (inMatch) {
+                el.classList.add('paused');
+                el.style.opacity = '0.82';
+                walkerX = Math.max(14, Math.min(walkerX, 22));
+                el.style.transform = `translate3d(${walkerX}px, 0, 0)`;
+                return;
+            }
+
+            el.style.opacity = '1';
+
+            // Pausa mientras habla o en descanso saludando
+            if (mascotIsSpeaking || now < walkerPausedUntil) {
+                el.classList.add('paused');
+                el.style.transform = `translate3d(${Math.min(walkerX, maxRight)}px, 0, 0)`;
+                return;
+            }
+
+            el.classList.remove('paused');
+            const speed = window.innerWidth < 640 ? 42 : 58; // px/s paseo relajado y simpático
+            walkerX += walkerDir * speed * dt;
+
+            if (walkerX >= maxRight) {
+                walkerX = maxRight;
+                walkerDir = -1;
+                el.classList.add('facing-left');
+                pauseWalkerWithWave(now);
+            } else if (walkerX <= 16) {
+                walkerX = 16;
+                walkerDir = 1;
+                el.classList.remove('facing-left');
+                pauseWalkerWithWave(now);
+            }
+
+            el.style.transform = `translate3d(${walkerX}px, 0, 0)`;
+
+            // Pequeñas chispitas mágicas detrás de sus zapatillas al caminar
+            walkerFootstepTimer += dt;
+            if (walkerFootstepTimer > 0.72) {
+                walkerFootstepTimer = 0;
+                const sp = document.createElement('span');
+                sp.className = 'walker-sparkle';
+                sp.textContent = Math.random() > 0.5 ? '✨' : '·';
+                sp.style.color = Math.random() > 0.5 ? '#00f0ff' : '#ff2a85';
+                sp.style.left = (walkerX + (walkerDir > 0 ? 12 : 48)) + 'px';
+                sp.style.bottom = '16px';
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 900);
+            }
+        }
+
+        function pauseWalkerWithWave(now) {
+            walkerPausedUntil = now + 2600;
+            const bubble = document.getElementById('walker-mini-bubble');
+            if (bubble && !mascotIsSpeaking) {
+                bubble.textContent = WALKER_GREETINGS[Math.floor(Math.random() * WALKER_GREETINGS.length)];
+                bubble.classList.remove('hidden');
+                setTimeout(() => bubble.classList.add('hidden'), 2400);
+            }
+        }
+
+        requestAnimationFrame(tickProfeWalker);
 
         // =========================================================================
         // 6. ESTADO GLOBAL Y PERSISTENCIA
@@ -4322,7 +4972,11 @@
 
             const musicBtn = document.getElementById('music-toggle');
             if (screenName === 'game' || screenName === 'dual-game') {
-                setTimeout(resizeAll3DBoards, 40);
+                setTimeout(resizeAll3DBoards, 60);
+            } else {
+                if (document.body.classList.contains('clean-board-mode')) {
+                    exitCleanBoardMode();
+                }
             }
             if (musicBtn) {
                 musicBtn.classList.remove('opacity-40', 'pointer-events-none');
