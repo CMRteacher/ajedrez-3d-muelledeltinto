@@ -62,10 +62,22 @@
         .neon-text-cyan { text-shadow: 0 0 10px rgba(0, 240, 255, 0.7), 0 0 20px rgba(0, 240, 255, 0.4); }
         .neon-text-magenta { text-shadow: 0 0 10px rgba(255, 42, 133, 0.7), 0 0 20px rgba(255, 42, 133, 0.4); }
 
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button, select, input, a {
+            touch-action: manipulation;
+        }
+
+        .touch-target {
+            min-height: 40px;
+        }
+
         .board-wrapper {
             position: relative;
             width: 100%;
-            max-width: 540px;
+            max-width: min(510px, 64vh);
             margin: 0 auto;
         }
 
@@ -79,6 +91,94 @@
             box-shadow: 0 0 34px rgba(0, 240, 255, 0.3), 0 16px 36px rgba(0,0,0,0.65);
             background: radial-gradient(circle at 50% 45%, #111c33 0%, #050912 100%);
             touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .chess-board.mode-2d,
+        .chess-board-dual.mode-2d {
+            touch-action: manipulation;
+        }
+
+        .chess-board.mode-2d canvas,
+        .chess-board-dual.mode-2d canvas,
+        .chess-board.mode-2d .board-3d-hint,
+        .chess-board-dual.mode-2d .board-3d-hint {
+            display: none !important;
+        }
+
+        .board-2d-layer {
+            position: absolute;
+            inset: 0;
+            display: none;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            z-index: 15;
+            width: 100%;
+            height: 100%;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        .chess-board.mode-2d .board-2d-layer,
+        .chess-board-dual.mode-2d .board-2d-layer {
+            display: grid;
+        }
+
+        .square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: background-color 0.16s ease;
+        }
+
+        .square.light { background-color: var(--board-light); }
+        .square.dark { background-color: var(--board-dark); }
+        .square.selected { background-color: rgba(255, 215, 0, 0.78) !important; box-shadow: inset 0 0 14px #ffd700; }
+        .square.last-move { background-color: rgba(0, 240, 255, 0.36) !important; }
+        .square.in-check { background-color: rgba(255, 42, 133, 0.8) !important; animation: pulseCheck 1s infinite; }
+
+        @keyframes pulseCheck {
+            0%, 100% { box-shadow: inset 0 0 15px #ff2a85; }
+            50% { box-shadow: inset 0 0 30px #ffffff; }
+        }
+
+        .legal-capture {
+            position: absolute;
+            inset: 6%;
+            border: 3.5px solid #ff2a85;
+            box-shadow: 0 0 12px #ff2a85, inset 0 0 8px #ff2a85;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .sq-coord {
+            position: absolute;
+            font-size: 9px;
+            font-weight: 800;
+            opacity: 0.72;
+            pointer-events: none;
+            font-family: 'Orbitron', sans-serif;
+            line-height: 1;
+        }
+        .sq-coord-file { bottom: 2px; right: 3px; }
+        .sq-coord-rank { top: 2px; left: 3px; }
+        .square.light .sq-coord { color: #0f172a; }
+        .square.dark .sq-coord { color: #e2e8f0; }
+
+        .single-board-face-to-face .piece-black-flipped { transform: rotate(180deg); }
+        .square:active .piece { transform: scale(1.06); }
+        .single-board-face-to-face .square:active .piece-black-flipped { transform: rotate(180deg) scale(1.06); }
+
+        @media (max-width: 1024px) {
+            .board-wrapper { max-width: min(500px, 92vw); }
         }
 
         .chess-board canvas,
@@ -351,46 +451,56 @@
                 </div>
             </div>
 
-            <!-- Derecha: Menú completo alineado a la derecha -->
+            <!-- Derecha: Menú equilibrado y táctil -->
             <div class="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap ml-auto">
-                <button onclick="toggleCameraView()" id="camera-view-toggle" class="text-xs bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-[0_0_12px_rgba(0,255,157,0.2)] cursor-pointer" title="Alternar entre cámara 3D libre y vista cenital">
-                    <span id="camera-view-icon">🎥</span> <span class="hidden md:inline" id="camera-view-label">Cámara 3D Libre</span>
+                <!-- Selector 3D / 2D -->
+                <div class="flex items-center bg-slate-900/95 border border-cyan-400/50 rounded-xl p-0.5 text-xs font-bold shadow-[0_0_12px_rgba(0,240,255,0.2)]" title="Cambiar tablero y piezas entre 3D y 2D">
+                    <button onclick="setRenderMode('3d')" id="btn-mode-3d" class="px-2.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">🧊 3D</button>
+                    <button onclick="setRenderMode('2d')" id="btn-mode-2d" class="px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">♟️ 2D</button>
+                </div>
+
+                <button onclick="toggleCameraView()" id="camera-view-toggle" class="touch-target text-xs bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-[0_0_12px_rgba(0,255,157,0.2)] cursor-pointer" title="Alternar entre cámara 3D libre y vista cenital">
+                    <span id="camera-view-icon">🎥</span> <span class="hidden lg:inline" id="camera-view-label">Cámara 3D Libre</span>
                 </button>
 
-                <button onclick="toggleClassicalMusic()" id="music-toggle" class="text-xs bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1" title="Música clásica suave antes de jugar">
+                <button onclick="openChallengeModal()" class="touch-target text-xs bg-gradient-to-r from-amber-500/25 to-orange-500/25 hover:from-amber-500/40 hover:to-orange-500/40 text-amber-200 border border-amber-400/60 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shadow-[0_0_12px_rgba(251,191,36,0.25)] cursor-pointer" title="Partidas rápidas contrarreloj contra la máquina">
+                    <span>⚡</span> <span class="hidden sm:inline">Ponme a Prueba</span>
+                </button>
+
+                <button onclick="toggleClassicalMusic()" id="music-toggle" class="touch-target text-xs bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer" title="Música clásica sin copyright">
                     <span id="music-icon">🎻</span> <span class="hidden xl:inline" id="music-label">Música Clásica</span>
                 </button>
 
-                <button onclick="openBoardThemeModal()" class="text-xs bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1" title="Elige entre 6 diseños de tablero">
-                    <span>🎨</span> <span class="hidden md:inline">Cambiar Tableros</span>
+                <button onclick="openBoardThemeModal()" class="touch-target text-xs bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer" title="Elige entre 6 diseños de tablero">
+                    <span>🎨</span> <span class="hidden lg:inline">Tableros</span>
                 </button>
 
-                <button onclick="openRewardsAndLegendsModal()" class="text-xs bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 border border-pink-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1" title="Tus medallas e historias de ajedrecistas famosos">
-                    <span>🏅</span> <span class="hidden md:inline">Logros e Historias</span>
+                <button onclick="openRewardsAndLegendsModal()" class="touch-target text-xs bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 border border-pink-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer" title="Tus medallas e historias de ajedrecistas famosos">
+                    <span>🏅</span> <span class="hidden lg:inline">Logros</span>
                 </button>
 
-                <button onclick="openTutorialModal()" class="text-xs bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1" title="Aprende cómo mueven las piezas">
-                    <span>🎓</span> <span class="hidden md:inline">Academia</span>
+                <button onclick="openTutorialModal()" class="touch-target text-xs bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/50 px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 cursor-pointer" title="Aprende cómo mueven las piezas">
+                    <span>🎓</span> <span class="hidden xl:inline">Academia</span>
                 </button>
 
-                <div class="flex items-center bg-slate-900/90 border border-cyan-500/30 rounded-xl p-0.5 text-[11px] font-bold" title="Ajustar encuadre a tu pantalla">
-                    <button onclick="setViewportMode('auto')" id="btn-view-auto" class="px-2 py-1 rounded-lg bg-cyan-500 text-slate-950 transition">Auto</button>
-                    <button onclick="setViewportMode('mobile')" id="btn-view-mobile" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white transition">📱 Móvil</button>
-                    <button onclick="setViewportMode('tablet')" id="btn-view-tablet" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white transition">📟 Tablet</button>
-                    <button onclick="setViewportMode('pdi')" id="btn-view-pdi" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white transition">🖥️ PDI</button>
+                <div class="hidden sm:flex items-center bg-slate-900/90 border border-cyan-500/30 rounded-xl p-0.5 text-[11px] font-bold" title="Ajustar encuadre a tu pantalla">
+                    <button onclick="setViewportMode('auto')" id="btn-view-auto" class="px-2 py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer">Auto</button>
+                    <button onclick="setViewportMode('mobile')" id="btn-view-mobile" class="px-2 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer" title="Vista Móvil">📱</button>
+                    <button onclick="setViewportMode('tablet')" id="btn-view-tablet" class="px-2 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer" title="Vista Tablet">📟</button>
+                    <button onclick="setViewportMode('pdi')" id="btn-view-pdi" class="px-2 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer" title="Vista PDI / Pantalla Grande">🖥️</button>
                 </div>
 
-                <button onclick="toggleFullScreen()" class="w-8 h-8 rounded-xl bg-slate-800/80 border border-cyan-500/30 flex items-center justify-center text-cyan-300 hover:bg-cyan-950 transition text-sm" title="Pantalla Completa (PDI)">
+                <button onclick="toggleFullScreen()" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-cyan-500/30 flex items-center justify-center text-cyan-300 hover:bg-cyan-950 transition text-sm cursor-pointer" title="Pantalla Completa (PDI / Tablet)">
                     ⛶
                 </button>
 
-                <button onclick="toggleSound()" id="sound-toggle" class="w-8 h-8 rounded-xl bg-slate-800/80 border border-cyan-500/30 flex items-center justify-center text-cyan-300 hover:bg-cyan-950 transition text-sm" title="Activar/Silenciar efectos de sonido">
+                <button onclick="toggleSound()" id="sound-toggle" class="w-9 h-9 rounded-xl bg-slate-800/80 border border-cyan-500/30 flex items-center justify-center text-cyan-300 hover:bg-cyan-950 transition text-sm cursor-pointer" title="Activar/Silenciar efectos de sonido">
                     🔊
                 </button>
 
-                <div id="user-badge" class="hidden items-center gap-2 bg-slate-900/90 px-2.5 py-1 rounded-full border border-cyan-400/40 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
+                <div id="user-badge" class="hidden items-center gap-2 bg-slate-900/90 px-2.5 py-1.5 rounded-full border border-cyan-400/40 shadow-[0_0_10px_rgba(0,240,255,0.2)]">
                     <span id="badge-name" class="font-bold text-xs text-cyan-300"></span>
-                    <button onclick="logout()" class="text-[10px] bg-pink-600/30 hover:bg-pink-600/60 text-pink-200 border border-pink-500/40 px-2 py-0.5 rounded-full transition">Salir</button>
+                    <button onclick="logout()" class="text-[10px] bg-pink-600/30 hover:bg-pink-600/60 text-pink-200 border border-pink-500/40 px-2 py-0.5 rounded-full transition cursor-pointer">Salir</button>
                 </div>
             </div>
         </div>
@@ -400,7 +510,7 @@
     <main class="max-w-7xl mx-auto w-full px-4 py-6 flex-grow flex flex-col justify-center">
 
         <!-- PANTALLA 1: ACCESO DUAL DESDE EL PRINCIPIO -->
-        <section id="screen-login" class="max-w-4xl mx-auto w-full space-y-5">
+        <section id="screen-login" class="max-w-5xl mx-auto w-full space-y-5">
             <div class="text-center">
                 <div class="w-28 h-28 mx-auto mb-2 relative">
                     <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-cyan-400 via-emerald-400 to-pink-500 animate-spin opacity-60 blur-sm" style="animation-duration: 9s;"></div>
@@ -512,15 +622,18 @@
                 </div>
             </div>
 
-            <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-5 text-sm sm:text-base pt-1">
-                <button onclick="openTutorialModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 px-4 py-2 rounded-2xl font-bold transition shadow-sm cursor-pointer">
-                    🎓 Academia: Aprende a jugar
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm pt-1">
+                <button onclick="openChallengeModal()" class="touch-target bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/35 hover:to-orange-500/35 border border-amber-400/60 text-amber-200 px-4 py-2.5 rounded-2xl font-bold transition shadow-sm cursor-pointer">
+                    ⚡ Ponme a Prueba (Rápidas)
                 </button>
-                <button onclick="openRewardsAndLegendsModal('legends')" class="bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/40 text-pink-300 px-4 py-2 rounded-2xl font-bold transition shadow-sm cursor-pointer">
-                    📖 Historias de Ajedrecistas Famosos
+                <button onclick="openTutorialModal()" class="touch-target bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 px-4 py-2.5 rounded-2xl font-bold transition shadow-sm cursor-pointer">
+                    🎓 Academia: Aprende
                 </button>
-                <button onclick="openBoardThemeModal()" class="bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 px-4 py-2 rounded-2xl font-bold transition shadow-sm cursor-pointer">
-                    🎨 Elegir estilo de tablero
+                <button onclick="openRewardsAndLegendsModal('legends')" class="touch-target bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/40 text-pink-300 px-4 py-2.5 rounded-2xl font-bold transition shadow-sm cursor-pointer">
+                    📖 Ajedrecistas Famosos
+                </button>
+                <button onclick="openBoardThemeModal()" class="touch-target bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 px-4 py-2.5 rounded-2xl font-bold transition shadow-sm cursor-pointer">
+                    🎨 Estilo de tablero
                 </button>
             </div>
 
@@ -636,117 +749,101 @@
             </div>
         </section>
 
-        <!-- PANTALLA 2: VESTÍBULO -->
-        <section id="screen-lobby" class="hidden space-y-6">
-            <div class="grid lg:grid-cols-3 gap-4">
-                <div class="lg:col-span-2 glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-amber-400/40">
+        <!-- PANTALLA 2: VESTÍBULO EQUILIBRADO (2x2 MODOS + SALÓN DE LA FAMA) -->
+        <section id="screen-lobby" class="hidden max-w-6xl mx-auto w-full space-y-5">
+            <!-- FILA SUPERIOR EQUILIBRADA: RELOJ + RECOMPENSAS -->
+            <div class="grid md:grid-cols-2 gap-4 items-stretch">
+                <div class="glass-panel rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-amber-400/40">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-xl shadow-[0_0_12px_rgba(251,191,36,0.3)]">⏱️</div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-xl shadow-[0_0_12px_rgba(251,191,36,0.3)] shrink-0">⏱️</div>
                         <div>
-                            <h3 class="font-cyber font-bold text-sm text-amber-300 tracking-wide">RELOJ DE AJEDREZ (OPCIONAL)</h3>
-                            <p class="text-xs text-slate-300">Si se agota el tiempo del turno, se mueve una ficha automáticamente.</p>
+                            <h3 class="font-cyber font-bold text-xs sm:text-sm text-amber-300 tracking-wide">RELOJ DE AJEDREZ (PARTIDAS NORMALES)</h3>
+                            <p class="text-xs text-slate-300">Opcional para partidas clásicas u online.</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 bg-slate-900/90 p-1.5 rounded-xl border border-slate-700 w-full sm:w-auto justify-center">
-                        <button onclick="setTimeControl(0)" id="tc-0" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950">♾️ Libre</button>
-                        <button onclick="setTimeControl(30)" id="tc-30" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800">⚡ 30s</button>
-                        <button onclick="setTimeControl(60)" id="tc-60" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800">⏳ 1m</button>
+                    <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 w-full sm:w-auto justify-center shrink-0">
+                        <button onclick="setTimeControl(0)" id="tc-0" class="touch-target px-3 py-1.5 rounded-lg text-xs font-bold transition bg-cyan-500 text-slate-950 cursor-pointer">♾️ Libre</button>
+                        <button onclick="setTimeControl(30)" id="tc-30" class="touch-target px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800 cursor-pointer">⚡ 30s</button>
+                        <button onclick="setTimeControl(60)" id="tc-60" class="touch-target px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:bg-slate-800 cursor-pointer">⏳ 1m</button>
                     </div>
                 </div>
 
                 <div onclick="openRewardsAndLegendsModal('rewards')" class="glass-panel-magenta rounded-2xl p-4 flex items-center justify-between cursor-pointer hover:border-pink-400 transition group">
                     <div class="flex items-center gap-3">
-                        <div class="w-11 h-11 rounded-xl bg-pink-500/20 border border-pink-400/50 flex items-center justify-center text-2xl group-hover:scale-110 transition">🏅</div>
+                        <div class="w-11 h-11 rounded-xl bg-pink-500/20 border border-pink-400/50 flex items-center justify-center text-2xl group-hover:scale-110 transition shrink-0">🏅</div>
                         <div>
-                            <h4 class="font-cyber font-bold text-xs text-pink-300 uppercase">Tus Recompensas</h4>
-                            <p id="lobby-rewards-summary" class="text-sm font-black text-white">0 / 6 Medallas desbloqueadas</p>
+                            <h4 class="font-cyber font-bold text-xs text-pink-300 uppercase">Tus Recompensas y Leyendas</h4>
+                            <p id="lobby-rewards-summary" class="text-sm font-black text-white">0 / 7 Medallas desbloqueadas</p>
                         </div>
                     </div>
-                    <span class="text-xs bg-pink-500/25 text-pink-200 px-2.5 py-1 rounded-lg font-bold">Ver ▶</span>
+                    <span class="touch-target flex items-center text-xs bg-pink-500/25 text-pink-200 px-3 py-1.5 rounded-xl font-bold">Ver ▶</span>
                 </div>
             </div>
 
-            <!-- BANNER DOS JUGADORES EN LA MISMA PANTALLA -->
-            <div class="glass-panel rounded-3xl p-5 sm:p-6 border-2 border-emerald-400/50 bg-gradient-to-r from-slate-900/90 via-emerald-950/30 to-cyan-950/40 shadow-[0_0_25px_rgba(0,255,157,0.15)] w-full overflow-hidden box-border">
-                <div class="flex flex-col gap-4 w-full">
-                    <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-                        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl shrink-0 shadow-[0_0_15px_rgba(0,255,157,0.3)]">
-                            🖥️
-                        </div>
-                        <div class="min-w-0">
-                            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold px-3 py-0.5 rounded-full uppercase tracking-wider">Especial Pizarra Digital (PDI) y Tablet</span>
-                            <h3 class="font-cyber text-lg sm:text-2xl font-black text-white mt-1 tracking-wide">DOS JUGADORES EN LA MISMA PANTALLA</h3>
-                            <p class="text-xs sm:text-sm text-emerald-100/80">Escribid vuestros nombres (opcional) y jugad frente a frente en tablero 3D táctil:</p>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full">
-                        <input type="text" id="lobby-p1-name" maxlength="16" placeholder="⚪ Jugador 1 (Blancas)"
-                            class="w-full min-w-0 box-border px-4 py-3 rounded-xl bg-slate-950/90 border border-emerald-400/50 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-emerald-300">
-                        <input type="text" id="lobby-p2-name" maxlength="16" placeholder="⚫ Jugador 2 (Negras)"
-                            class="w-full min-w-0 box-border px-4 py-3 rounded-xl bg-slate-950/90 border border-cyan-400/50 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-cyan-300">
-                        <button onclick="startLocalTwoPlayersFromLobby()"
-                            class="w-full min-w-0 box-border bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-cyber font-black px-4 py-3 rounded-xl text-sm sm:text-base shadow-[0_0_20px_rgba(0,255,157,0.45)] transition hover:brightness-110 cursor-pointer">
-                            👥 ¡JUGAR YA! ▶
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-6">
-                <!-- TARJETA A: RETA A UN COMPAÑERO ONLINE -->
-                <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between">
+            <!-- CUADRÍCULA EQUILIBRADA 2x2 DE MODOS DE JUEGO -->
+            <div class="grid md:grid-cols-2 gap-5 items-stretch">
+                <!-- TARJETA 1: ⚡ PONME A PRUEBA (PARTIDAS RÁPIDAS CONTRARRELOJ) -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 border-2 border-amber-400/60 bg-gradient-to-br from-slate-900/95 via-amber-950/25 to-orange-950/30 shadow-[0_0_24px_rgba(251,191,36,0.16)] flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
                     <div>
                         <div class="flex items-center justify-between mb-3">
-                            <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Online desde Casa</span>
-                            <span class="text-2xl">🌐</span>
+                            <span class="bg-amber-500/20 text-amber-300 border border-amber-400/50 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">⚡ Contrarreloj vs Máquina</span>
+                            <span class="text-xs font-bold text-rose-300 bg-rose-500/15 border border-rose-400/40 px-2.5 py-0.5 rounded-full">❤️❤️❤️ 3 vidas</span>
                         </div>
-                        <h3 class="font-cyber text-2xl sm:text-3xl font-black text-white neon-text-cyan mb-2">Reta a un Compañero</h3>
-                        <p class="text-slate-300 text-sm mb-4">Conéctate en vivo con otro alumno del colegio que esté en su casa.</p>
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/30 to-orange-500/30 border-2 border-amber-400/70 flex items-center justify-center text-2xl shrink-0 shadow-[0_0_15px_rgba(251,191,36,0.35)]">
+                                ⚡
+                            </div>
+                            <div>
+                                <h3 class="font-cyber text-xl font-black text-amber-300 tracking-wide">PONME A PRUEBA</h3>
+                                <p class="text-xs text-slate-300">Partidas rápidas contra la máquina con tiempo límite por jugada y bonus de racha.</p>
+                            </div>
+                        </div>
 
-                        <div id="waiting-list" class="space-y-2.5 mb-5 max-h-48 overflow-y-auto pr-1"></div>
+                        <div class="space-y-2.5 mt-4">
+                            <button onclick="startChallengeGame('spark')" class="touch-target w-full text-left p-3 rounded-xl bg-slate-900/85 hover:bg-amber-950/60 border border-emerald-400/45 transition flex items-center justify-between group cursor-pointer">
+                                <div>
+                                    <div class="font-bold text-emerald-300 flex items-center gap-2 text-sm">
+                                        <span>🔥 Chispa Rápida • 15s/jugada</span>
+                                        <span class="text-[11px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2 py-0.5 rounded-full">+80 pts</span>
+                                    </div>
+                                    <div class="text-xs text-slate-400">Nivel Fácil • Piensa ágil y encadena rachas rápidas.</div>
+                                </div>
+                                <span class="text-lg group-hover:translate-x-1 transition text-emerald-400">▶</span>
+                            </button>
 
-                        <div id="waiting-banner" class="hidden bg-cyan-950/80 border border-cyan-400 rounded-2xl p-4 text-center mb-4">
-                            <div class="w-9 h-9 bg-cyan-400 rounded-full mx-auto mb-2 pulse-ring flex items-center justify-center text-slate-950 font-bold">⏳</div>
-                            <p class="font-bold text-cyan-200 text-sm">Esperando rival del Muelle del Tinto...</p>
-                            <p class="text-xs text-cyan-400 mt-1">Tu nombre ya es visible para tus compañeros.</p>
-                            <button onclick="cancelWaiting()" class="mt-2.5 text-xs bg-slate-800 border border-pink-500/50 text-pink-300 px-3 py-1 rounded-lg hover:bg-pink-950 transition">Cancelar espera</button>
+                            <button onclick="startChallengeGame('flash')" class="touch-target w-full text-left p-3 rounded-xl bg-slate-900/85 hover:bg-amber-950/60 border border-amber-400/55 transition flex items-center justify-between group cursor-pointer">
+                                <div>
+                                    <div class="font-bold text-amber-300 flex items-center gap-2 text-sm">
+                                        <span>⚡ Relámpago del Tinto • 10s/jugada</span>
+                                        <span class="text-[11px] bg-amber-500/20 border border-amber-400/40 text-amber-300 px-2 py-0.5 rounded-full">+150 pts</span>
+                                    </div>
+                                    <div class="text-xs text-slate-400">Nivel Intermedio • ¡Cada segundo cuenta!</div>
+                                </div>
+                                <span class="text-lg group-hover:translate-x-1 transition text-amber-400">▶</span>
+                            </button>
+
+                            <button onclick="startChallengeGame('supernova')" class="touch-target w-full text-left p-3 rounded-xl bg-slate-900/85 hover:bg-rose-950/60 border border-rose-500/60 transition flex items-center justify-between group cursor-pointer">
+                                <div>
+                                    <div class="font-bold text-rose-300 flex items-center gap-2 text-sm">
+                                        <span>🚀 Modo Supernova • 5s/jugada</span>
+                                        <span class="text-[11px] bg-rose-500/20 border border-rose-400/40 text-rose-300 px-2 py-0.5 rounded-full">+250 pts</span>
+                                    </div>
+                                    <div class="text-xs text-slate-400">Nivel Difícil • Adrenalina pura contrarreloj.</div>
+                                </div>
+                                <span class="text-lg group-hover:translate-x-1 transition text-rose-400">▶</span>
+                            </button>
                         </div>
                     </div>
-
-                    <button id="btn-wait-rival" onclick="startWaiting()"
-                        class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-cyber font-black py-3 rounded-xl transition shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5">
-                        <span class="w-8 h-8 rounded-lg bg-slate-950/20 flex items-center justify-center shrink-0 overflow-hidden">
-                            <svg viewBox="0 0 100 65" class="w-full h-full">
-                                <path d="M12 36 C10 16, 22 10, 30 10 C38 10, 50 16, 48 36 C50 46, 46 52, 42 54 L18 54 C14 52, 10 46, 12 36 Z" fill="#1c110a"/>
-                                <circle cx="15" cy="22" r="4.5" fill="#ff2a85"/>
-                                <circle cx="45" cy="22" r="4.5" fill="#ff2a85"/>
-                                <path d="M20 30 C20 20, 40 20, 40 30 C40 41, 35 46, 30 46 C25 46, 20 41, 20 30 Z" fill="#f1c29b"/>
-                                <path d="M20 28 C22 18, 36 17, 40 26 C37 19, 25 18, 20 28 Z" fill="#1c110a"/>
-                                <circle cx="26" cy="31" r="1.5" fill="#0f172a"/>
-                                <circle cx="34" cy="31" r="1.5" fill="#0f172a"/>
-                                <path d="M26 38 Q30 41 34 38" fill="none" stroke="#9f1239" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M16 62 C18 50, 24 48, 30 48 C36 48, 42 50, 44 62 Z" fill="#ff2a85"/>
-                                <path d="M56 26 C56 14, 84 14, 84 26 C84 22, 78 16, 70 16 C62 16, 56 22, 56 26 Z" fill="#1c110a"/>
-                                <path d="M60 30 C60 20, 80 20, 80 30 C80 41, 75 46, 70 46 C65 46, 60 41, 60 30 Z" fill="#f1c29b"/>
-                                <path d="M58 28 C58 14, 82 14, 82 28 C78 21, 64 21, 58 28 Z" fill="#1c110a"/>
-                                <circle cx="66" cy="31" r="1.5" fill="#0f172a"/>
-                                <circle cx="74" cy="31" r="1.5" fill="#0f172a"/>
-                                <path d="M66 38 Q70 41 74 38" fill="none" stroke="#9f1239" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M56 62 C58 50, 64 48, 70 48 C76 48, 82 50, 84 62 Z" fill="#0284c7"/>
-                            </svg>
-                        </span>
-                        <span>PONERME EN ESPERA DE RIVAL</span>
-                    </button>
                 </div>
 
-                <!-- TARJETA B: CONTRA LA PROFE PERDIA -->
-                <div class="glass-panel-magenta rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
+                <!-- TARJETA 2: CONTRA LA PROFE PERDIA (CLÁSICA) -->
+                <div class="glass-panel-magenta rounded-3xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden">
                     <div class="absolute -right-8 -top-8 w-36 h-36 bg-pink-500/15 rounded-full blur-2xl pointer-events-none"></div>
 
                     <div>
                         <div class="flex items-center justify-between mb-3">
-                            <span class="bg-pink-500/20 text-pink-300 border border-pink-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">🤖 Contra la Máquina</span>
+                            <span class="bg-pink-500/20 text-pink-300 border border-pink-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">🤖 Partida Clásica IA</span>
                             <a href="https://www.instagram.com/profeperdia/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-300 hover:text-white bg-gradient-to-r from-pink-500/20 to-purple-500/20 hover:from-pink-500/40 hover:to-amber-500/35 border border-pink-400/50 px-2.5 py-1 rounded-full transition shadow-[0_0_10px_rgba(255,42,133,0.25)]" title="Ver perfil de Instagram de @profeperdIA">
                                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -756,8 +853,8 @@
                                 <span>@profeperdIA</span>
                             </a>
                         </div>
-                        <div class="flex items-center gap-3 mb-3">
-                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500/30 to-cyan-500/30 border-2 border-pink-400/70 flex items-center justify-center shadow-[0_0_18px_rgba(255,42,133,0.45)] shrink-0 overflow-hidden p-0.5">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500/30 to-cyan-500/30 border-2 border-pink-400/70 flex items-center justify-center shadow-[0_0_18px_rgba(255,42,133,0.45)] shrink-0 overflow-hidden p-0.5">
                                 <svg viewBox="0 0 100 100" class="w-full h-full">
                                     <defs>
                                         <linearGradient id="bgProfe" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -786,12 +883,12 @@
                             </div>
                             <div>
                                 <h3 class="font-cyber text-xl font-bold text-white neon-text-magenta">La Profe PerdIA</h3>
-                                <p class="text-pink-200/80 text-xs">Juega contra la máquina, elige nivel y suma puntos</p>
+                                <p class="text-pink-200/80 text-xs">Entrena sin prisas contra la máquina y suma puntos</p>
                             </div>
                         </div>
 
                         <div class="space-y-2.5 mt-4">
-                            <button onclick="startAiGame('easy')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-950/60 border border-emerald-500/40 transition flex items-center justify-between group cursor-pointer">
+                            <button onclick="startAiGame('easy')" class="touch-target w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-emerald-950/60 border border-emerald-500/40 transition flex items-center justify-between group cursor-pointer">
                                 <div>
                                     <div class="font-bold text-emerald-300 flex items-center gap-2 text-sm">
                                         <span>🌱 Nivel Fácil: Aprendiz del Tinto</span>
@@ -802,7 +899,7 @@
                                 <span class="text-lg group-hover:translate-x-1 transition text-emerald-400">▶</span>
                             </button>
 
-                            <button onclick="startAiGame('medium')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-amber-950/60 border border-amber-500/40 transition flex items-center justify-between group cursor-pointer">
+                            <button onclick="startAiGame('medium')" class="touch-target w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-amber-950/60 border border-amber-500/40 transition flex items-center justify-between group cursor-pointer">
                                 <div>
                                     <div class="font-bold text-amber-300 flex items-center gap-2 text-sm">
                                         <span>⚡ Nivel Intermedio: Estratega</span>
@@ -813,7 +910,7 @@
                                 <span class="text-lg group-hover:translate-x-1 transition text-amber-400">▶</span>
                             </button>
 
-                            <button onclick="startAiGame('hard')" class="w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-pink-950/60 border border-pink-500/50 transition flex items-center justify-between group cursor-pointer">
+                            <button onclick="startAiGame('hard')" class="touch-target w-full text-left p-3 rounded-xl bg-slate-900/80 hover:bg-pink-950/60 border border-pink-500/50 transition flex items-center justify-between group cursor-pointer">
                                 <div>
                                     <div class="font-bold text-pink-300 flex items-center gap-2 text-sm">
                                         <span>🚀 Nivel Difícil: Reto Profe PerdIA</span>
@@ -825,6 +922,76 @@
                             </button>
                         </div>
                     </div>
+                </div>
+
+                <!-- TARJETA 3: RETA A UN COMPAÑERO ONLINE -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Online desde Casa o Aula</span>
+                            <span class="text-2xl">🌐</span>
+                        </div>
+                        <h3 class="font-cyber text-xl sm:text-2xl font-black text-white neon-text-cyan mb-1.5">Reta a un Compañero</h3>
+                        <p class="text-slate-300 text-xs sm:text-sm mb-4">Conéctate en vivo con otro alumno del colegio desde Chromebook o tablet.</p>
+
+                        <div id="waiting-list" class="space-y-2.5 mb-4 max-h-44 overflow-y-auto pr-1"></div>
+
+                        <div id="waiting-banner" class="hidden bg-cyan-950/80 border border-cyan-400 rounded-2xl p-4 text-center mb-4">
+                            <div class="w-9 h-9 bg-cyan-400 rounded-full mx-auto mb-2 pulse-ring flex items-center justify-center text-slate-950 font-bold">⏳</div>
+                            <p class="font-bold text-cyan-200 text-sm">Esperando rival del Muelle del Tinto...</p>
+                            <p class="text-xs text-cyan-400 mt-1">Tu nombre ya es visible para tus compañeros.</p>
+                            <button onclick="cancelWaiting()" class="touch-target mt-2.5 text-xs bg-slate-800 border border-pink-500/50 text-pink-300 px-3 py-1.5 rounded-lg hover:bg-pink-950 transition cursor-pointer">Cancelar espera</button>
+                        </div>
+                    </div>
+
+                    <button id="btn-wait-rival" onclick="startWaiting()"
+                        class="touch-target w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-cyber font-black py-3 rounded-xl transition shadow-[0_0_15px_rgba(0,240,255,0.3)] cursor-pointer text-xs sm:text-sm tracking-wide flex items-center justify-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-slate-950/20 flex items-center justify-center shrink-0 overflow-hidden">
+                            <svg viewBox="0 0 100 65" class="w-full h-full">
+                                <path d="M12 36 C10 16, 22 10, 30 10 C38 10, 50 16, 48 36 C50 46, 46 52, 42 54 L18 54 C14 52, 10 46, 12 36 Z" fill="#1c110a"/>
+                                <circle cx="15" cy="22" r="4.5" fill="#ff2a85"/>
+                                <circle cx="45" cy="22" r="4.5" fill="#ff2a85"/>
+                                <path d="M20 30 C20 20, 40 20, 40 30 C40 41, 35 46, 30 46 C25 46, 20 41, 20 30 Z" fill="#f1c29b"/>
+                                <path d="M20 28 C22 18, 36 17, 40 26 C37 19, 25 18, 20 28 Z" fill="#1c110a"/>
+                                <circle cx="26" cy="31" r="1.5" fill="#0f172a"/>
+                                <circle cx="34" cy="31" r="1.5" fill="#0f172a"/>
+                                <path d="M26 38 Q30 41 34 38" fill="none" stroke="#9f1239" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M16 62 C18 50, 24 48, 30 48 C36 48, 42 50, 44 62 Z" fill="#ff2a85"/>
+                                <path d="M56 26 C56 14, 84 14, 84 26 C84 22, 78 16, 70 16 C62 16, 56 22, 56 26 Z" fill="#1c110a"/>
+                                <path d="M60 30 C60 20, 80 20, 80 30 C80 41, 75 46, 70 46 C65 46, 60 41, 60 30 Z" fill="#f1c29b"/>
+                                <path d="M58 28 C58 14, 82 14, 82 28 C78 21, 64 21, 58 28 Z" fill="#1c110a"/>
+                                <circle cx="66" cy="31" r="1.5" fill="#0f172a"/>
+                                <circle cx="74" cy="31" r="1.5" fill="#0f172a"/>
+                                <path d="M66 38 Q70 41 74 38" fill="none" stroke="#9f1239" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M56 62 C58 50, 64 48, 70 48 C76 48, 82 50, 84 62 Z" fill="#0284c7"/>
+                            </svg>
+                        </span>
+                        <span>PONERME EN ESPERA DE RIVAL</span>
+                    </button>
+                </div>
+
+                <!-- TARJETA 4: DUELO 2 JUGADORES (MISMA PANTALLA / TABLET / CHROMEBOOK / PDI) -->
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 border-2 border-emerald-400/50 bg-gradient-to-br from-slate-900/90 via-emerald-950/30 to-cyan-950/35 shadow-[0_0_24px_rgba(0,255,157,0.14)] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Tablet • Chromebook • PDI</span>
+                            <span class="text-2xl">🖥️👥</span>
+                        </div>
+                        <h3 class="font-cyber text-xl sm:text-2xl font-black text-emerald-300 mb-1.5">Duelo 2 Jugadores</h3>
+                        <p class="text-xs sm:text-sm text-emerald-100/80 mb-4">Jugad dos compañeros en la misma pantalla frente a frente (1 tablero) o lado a lado (2 tableros táctiles).</p>
+
+                        <div class="space-y-3 mb-4">
+                            <input type="text" id="lobby-p1-name" maxlength="16" placeholder="⚪ Jugador 1 (Blancas)"
+                                class="w-full min-w-0 box-border px-4 py-2.5 rounded-xl bg-slate-950/90 border border-emerald-400/50 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-emerald-300">
+                            <input type="text" id="lobby-p2-name" maxlength="16" placeholder="⚫ Jugador 2 (Negras)"
+                                class="w-full min-w-0 box-border px-4 py-2.5 rounded-xl bg-slate-950/90 border border-cyan-400/50 text-white placeholder-slate-400 text-sm font-bold focus:outline-none focus:border-cyan-300">
+                        </div>
+                    </div>
+
+                    <button onclick="startLocalTwoPlayersFromLobby()"
+                        class="touch-target w-full min-w-0 box-border bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 font-cyber font-black px-4 py-3 rounded-xl text-sm shadow-[0_0_20px_rgba(0,255,157,0.4)] transition hover:brightness-110 cursor-pointer">
+                        👥 ¡JUGAR DUELO YA! ▶
+                    </button>
                 </div>
             </div>
 
@@ -870,11 +1037,26 @@
             </div>
         </section>
 
-        <!-- PANTALLA 3A: TABLERO INDIVIDUAL 3D (IA Y ONLINE) -->
-        <section id="screen-game" class="hidden">
-            <div id="game-grid" class="grid lg:grid-cols-3 gap-5 items-start">
-                <div class="lg:col-span-2 flex flex-col items-center">
-                    <div id="chess-clock-container" class="w-full max-w-[540px] grid grid-cols-2 gap-2.5 mb-2.5">
+        <!-- PANTALLA 3A: TABLERO INDIVIDUAL 3D / 2D (IA, PONME A PRUEBA Y ONLINE) -->
+        <section id="screen-game" class="hidden max-w-6xl mx-auto w-full">
+            <div id="game-grid" class="grid lg:grid-cols-12 gap-5 items-start">
+                <div class="lg:col-span-7 flex flex-col items-center">
+                    <!-- HUD ESPECIAL DE PONME A PRUEBA (CONTRARRELOJ) -->
+                    <div id="challenge-hud" class="hidden w-full max-w-[510px] mb-2.5 glass-panel rounded-2xl px-3.5 py-2.5 border-2 border-amber-400/70 bg-gradient-to-r from-amber-950/50 via-slate-900/90 to-orange-950/50 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-lg shrink-0">⚡</span>
+                            <div class="min-w-0">
+                                <span id="challenge-hud-title" class="font-cyber text-[11px] sm:text-xs font-black text-amber-300 block truncate">PONME A PRUEBA</span>
+                                <span class="text-[11px] text-slate-300">Racha rápida: <strong id="challenge-streak-display" class="text-emerald-300">🔥 0</strong></span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div id="challenge-lives-display" class="text-base sm:text-lg tracking-widest" title="Vidas de tiempo restantes">❤️❤️❤️</div>
+                            <div id="challenge-big-timer" class="font-cyber font-black text-lg sm:text-xl px-2.5 py-0.5 rounded-xl bg-slate-950/90 border border-amber-400/60 text-amber-300 min-w-[54px] text-center">15s</div>
+                        </div>
+                    </div>
+
+                    <div id="chess-clock-container" class="w-full max-w-[510px] grid grid-cols-2 gap-2.5 mb-2">
                         <div id="clock-box-b" class="glass-panel rounded-xl px-3 py-2 flex items-center justify-between border border-slate-700 transition-all">
                             <div class="flex items-center gap-2 min-w-0">
                                 <span id="clock-led-b" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0"></span>
@@ -896,11 +1078,11 @@
                         </div>
                     </div>
 
-                    <div id="turn-countdown-bar-wrap" class="hidden w-full max-w-[540px] mb-2 bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-700">
+                    <div id="turn-countdown-bar-wrap" class="hidden w-full max-w-[510px] mb-2 bg-slate-900 rounded-full h-2.5 overflow-hidden border border-slate-700">
                         <div id="turn-countdown-bar" class="bg-gradient-to-r from-emerald-400 via-amber-400 to-pink-500 h-full transition-all duration-300" style="width: 100%"></div>
                     </div>
 
-                    <div id="opponent-bar" class="w-full max-w-[540px] flex items-center justify-between text-xs text-slate-300 mb-2 px-1">
+                    <div id="opponent-bar" class="w-full max-w-[510px] flex items-center justify-between text-xs text-slate-300 mb-2 px-1">
                         <span id="rival-subtitle" class="text-pink-300 font-semibold">Nivel</span>
                         <div class="flex items-center gap-3">
                             <span id="pace-badge" class="bg-slate-800 border border-cyan-500/30 px-2 py-0.5 rounded text-cyan-300 font-bold">♾️ Libre</span>
@@ -911,25 +1093,26 @@
                     <div class="board-wrapper">
                         <div id="reaction-overlay"></div>
                         <div id="board" class="chess-board">
-                            <div class="board-3d-hint" id="board-3d-hint-main">🖱️ Arrastra para rotar 3D • Rueda para zoom • Toca una pieza</div>
+                            <div class="board-2d-layer" id="board-2d"></div>
+                            <div class="board-3d-hint" id="board-3d-hint-main">👆 Toca una pieza • Arrastra para girar 3D • Pellizca/rueda para zoom</div>
                         </div>
                     </div>
 
-                    <div id="player-bar" class="w-full max-w-[540px] glass-panel rounded-xl px-3.5 py-2 mt-2.5 flex items-center justify-between">
+                    <div id="player-bar" class="w-full max-w-[510px] glass-panel rounded-xl px-3.5 py-2 mt-2.5 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span id="turn-indicator" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Tu turno (Blancas)</span>
-                            <button id="btn-undo" onclick="undoLastMove()" class="hidden text-xs bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-lg font-bold transition">
+                            <span id="turn-indicator" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">Tu turno (Blancas)</span>
+                            <button id="btn-undo" onclick="undoLastMove()" class="hidden touch-target text-xs bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">
                                 ↩ Deshacer
                             </button>
                         </div>
-                        <button onclick="confirmExitGame()" class="text-xs bg-pink-600/25 hover:bg-pink-600/50 text-pink-200 border border-pink-500/40 px-3 py-1 rounded-lg font-bold transition cursor-pointer">
+                        <button onclick="confirmExitGame()" class="touch-target text-xs bg-pink-600/25 hover:bg-pink-600/50 text-pink-200 border border-pink-500/40 px-3.5 py-1.5 rounded-lg font-bold transition cursor-pointer">
                             Abandonar
                         </button>
                     </div>
                 </div>
 
                 <!-- PANEL LATERAL PROFE PERDIA, REACCIONES CON CONFETI E HISTORIAL COMPLETO -->
-                <div id="game-side-panel" class="space-y-4">
+                <div id="game-side-panel" class="lg:col-span-5 space-y-4">
                     <div class="glass-panel-magenta rounded-2xl p-4 relative overflow-hidden">
                         <div class="flex items-center gap-3 mb-2">
                             <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-pink-500/30 to-cyan-400/30 border-2 border-pink-400/70 flex items-center justify-center shadow-[0_0_14px_rgba(255,42,133,0.5)] shrink-0 overflow-hidden p-0.5">
@@ -1027,7 +1210,9 @@
                     </div>
                     <span id="single-clock-b" class="font-cyber font-black text-base sm:text-lg text-white">00:00</span>
                 </div>
-                <div id="board-single-dual" class="chess-board"></div>
+                <div id="board-single-dual" class="chess-board single-board-face-to-face">
+                    <div class="board-2d-layer" id="board-single-dual-2d"></div>
+                </div>
                 <div id="single-bar-w" class="glass-panel rounded-2xl px-4 py-2 flex items-center justify-between border-2 border-emerald-400">
                     <div class="flex items-center gap-2">
                         <span id="single-led-w" class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
@@ -1049,7 +1234,9 @@
                         </div>
                         <span id="dual-clock-w" class="font-cyber font-black text-xl sm:text-2xl text-white">00:00</span>
                     </div>
-                    <div id="board-p1" class="chess-board-dual board-p1-active"></div>
+                    <div id="board-p1" class="chess-board-dual board-p1-active">
+                        <div class="board-2d-layer" id="board-p1-2d"></div>
+                    </div>
                 </div>
 
                 <div id="zone-p2" class="glass-panel rounded-3xl p-4 sm:p-5 border border-slate-700 transition-all">
@@ -1063,12 +1250,73 @@
                         </div>
                         <span id="dual-clock-b" class="font-cyber font-black text-xl sm:text-2xl text-white">00:00</span>
                     </div>
-                    <div id="board-p2" class="chess-board-dual board-p2-inactive"></div>
+                    <div id="board-p2" class="chess-board-dual board-p2-inactive">
+                        <div class="board-2d-layer" id="board-p2-2d"></div>
+                    </div>
                 </div>
             </div>
         </section>
 
     </main>
+
+    <!-- MODAL PONME A PRUEBA (PARTIDAS RÁPIDAS CONTRARRELOJ VS MÁQUINA) -->
+    <div id="challenge-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-xl w-full p-6 animate-pop border-2 border-amber-400/70 shadow-[0_0_40px_rgba(251,191,36,0.28)] max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">⚡</span>
+                    <div>
+                        <h3 class="font-cyber text-lg sm:text-xl font-black text-amber-300">PONME A PRUEBA</h3>
+                        <p class="text-xs text-slate-300">Partidas rápidas contrarreloj contra La Profe PerdIA • 3 vidas de tiempo ❤️❤️❤️</p>
+                    </div>
+                </div>
+                <button onclick="closeChallengeModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-pink-600/40 text-white font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="closeChallengeModal(); startChallengeGame('spark');" class="touch-target w-full text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-emerald-950/60 border-2 border-emerald-400/50 transition flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <div class="font-cyber font-black text-emerald-300 text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                            <span>🔥 CHISPA RÁPIDA</span>
+                            <span class="text-xs bg-emerald-500/20 border border-emerald-400/50 px-2 py-0.5 rounded-full">15 seg / jugada</span>
+                            <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">+80 pts</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">Nivel Fácil • Ideal para entrenar reflejos. Haz jugadas en &lt;7s para sumar racha rápida.</p>
+                    </div>
+                    <span class="text-xl text-emerald-400 shrink-0">▶</span>
+                </button>
+
+                <button onclick="closeChallengeModal(); startChallengeGame('flash');" class="touch-target w-full text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-amber-950/60 border-2 border-amber-400/60 transition flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <div class="font-cyber font-black text-amber-300 text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                            <span>⚡ RELÁMPAGO DEL TINTO</span>
+                            <span class="text-xs bg-amber-500/20 border border-amber-400/50 px-2 py-0.5 rounded-full">10 seg / jugada</span>
+                            <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">+150 pts</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">Nivel Intermedio • Piensa rápido y protege tus piezas antes de que se agote la barra.</p>
+                    </div>
+                    <span class="text-xl text-amber-400 shrink-0">▶</span>
+                </button>
+
+                <button onclick="closeChallengeModal(); startChallengeGame('supernova');" class="touch-target w-full text-left p-4 rounded-2xl bg-slate-900/90 hover:bg-rose-950/60 border-2 border-rose-500/65 transition flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <div class="font-cyber font-black text-rose-300 text-sm sm:text-base flex items-center gap-2 flex-wrap">
+                            <span>🚀 MODO SUPERNOVA</span>
+                            <span class="text-xs bg-rose-500/20 border border-rose-400/50 px-2 py-0.5 rounded-full">5 seg / jugada</span>
+                            <span class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">+250 pts</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">Nivel Difícil • Solo 5 segundos por movimiento. ¡El reto definitivo de velocidad!</p>
+                    </div>
+                    <span class="text-xl text-rose-400 shrink-0">▶</span>
+                </button>
+            </div>
+
+            <div class="mt-4 bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-3 text-xs text-cyan-200/90 flex items-center gap-2.5">
+                <span class="text-lg">💡</span>
+                <span><strong>Consejo táctil:</strong> Puedes jugar en <strong>🧊 3D</strong> o cambiar a <strong>♟️ 2D</strong> arriba para mover aún más rápido en tablet o Chromebook.</span>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL DE RESULTADOS FINALES, MEDALLAS DESBLOQUEADAS Y RANKING -->
     <div id="result-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
@@ -1359,10 +1607,122 @@
         }
 
         // =========================================================================
-        // 2B. MOTOR 3D REAL CON THREE.JS + ORBITCONTROLS + PIEZAS PROCEDURALES
+        // 2B. MOTOR 3D REAL + SELECTOR 3D/2D TÁCTIL
         // =========================================================================
+        let renderMode = localStorage.getItem('muelle_tinto_render_mode') || '3d'; // '3d' | '2d'
         let cameraViewMode = '3d'; // '3d' (libre) | 'top' (vista cenital)
         const board3DInstances = {};
+
+        function setRenderMode(mode, withTone = true) {
+            renderMode = mode === '2d' ? '2d' : '3d';
+            localStorage.setItem('muelle_tinto_render_mode', renderMode);
+
+            const btn3d = document.getElementById('btn-mode-3d');
+            const btn2d = document.getElementById('btn-mode-2d');
+            if (btn3d && btn2d) {
+                if (renderMode === '3d') {
+                    btn3d.className = 'px-2.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer';
+                    btn2d.className = 'px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+                } else {
+                    btn2d.className = 'px-2.5 py-1.5 rounded-lg bg-cyan-500 text-slate-950 transition cursor-pointer';
+                    btn3d.className = 'px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer';
+                }
+            }
+
+            const camBtn = document.getElementById('camera-view-toggle');
+            if (camBtn) {
+                camBtn.classList.toggle('hidden', renderMode === '2d');
+            }
+
+            ['board', 'board-single-dual', 'board-p1', 'board-p2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('mode-2d', renderMode === '2d');
+            });
+
+            if (withTone) playSimpleTone(renderMode === '3d' ? 560 : 480, 0.08);
+
+            // Re-renderizar la pantalla activa inmediatamente
+            const inGame = document.getElementById('screen-game') && !document.getElementById('screen-game').classList.contains('hidden');
+            const inDual = document.getElementById('screen-dual-game') && !document.getElementById('screen-dual-game').classList.contains('hidden');
+            if (inGame) {
+                renderBoard();
+                if (renderMode === '3d') setTimeout(resizeAll3DBoards, 40);
+            } else if (inDual) {
+                renderDualBoards();
+                if (renderMode === '3d') setTimeout(resizeAll3DBoards, 40);
+            }
+        }
+
+        function render2DBoardLayer(layerId, orientation, clickHandler, opts = {}) {
+            const layer = document.getElementById(layerId);
+            if (!layer) return;
+            const { isActive = true, flipBlack = false } = opts;
+            layer.innerHTML = '';
+
+            const boardState = game.board();
+            const history = game.history({ verbose: true });
+            const lastMove = history.length > 0 ? history[history.length - 1] : null;
+            const inCheck = game.in_check();
+            const turn = game.turn();
+
+            const ranks = orientation === 'w' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
+            const files = orientation === 'w' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
+
+            for (let ri = 0; ri < 8; ri++) {
+                const r = ranks[ri];
+                for (let ci = 0; ci < 8; ci++) {
+                    const c = files[ci];
+                    const sqName = String.fromCharCode(97 + c) + (8 - r);
+                    const isLight = (r + c) % 2 === 0;
+                    const piece = boardState[r][c];
+
+                    const sqDiv = document.createElement('div');
+                    sqDiv.className = `square ${isLight ? 'light' : 'dark'}`;
+                    if (isActive && selectedSquare === sqName) sqDiv.classList.add('selected');
+                    if (lastMove && (lastMove.from === sqName || lastMove.to === sqName)) sqDiv.classList.add('last-move');
+                    if (inCheck && piece && piece.type === 'k' && piece.color === turn) sqDiv.classList.add('in-check');
+
+                    if (ci === 0) {
+                        const rk = document.createElement('span');
+                        rk.className = 'sq-coord sq-coord-rank';
+                        rk.textContent = String(8 - r);
+                        sqDiv.appendChild(rk);
+                    }
+                    if (ri === 7) {
+                        const fl = document.createElement('span');
+                        fl.className = 'sq-coord sq-coord-file';
+                        fl.textContent = String.fromCharCode(97 + c);
+                        sqDiv.appendChild(fl);
+                    }
+
+                    if (piece) {
+                        const key = piece.color + piece.type.toUpperCase();
+                        let svgHtml = PIECE_SVGS[key];
+                        if (flipBlack && piece.color === 'b') {
+                            svgHtml = svgHtml.replace('class="piece"', 'class="piece piece-black-flipped"');
+                        }
+                        sqDiv.insertAdjacentHTML('beforeend', svgHtml);
+                    }
+
+                    if (isActive) {
+                        const legalTarget = legalMoves.find(m => m.to === sqName);
+                        if (legalTarget) {
+                            const marker = document.createElement('div');
+                            marker.className = legalTarget.captured ? 'legal-capture' : 'legal-dot';
+                            sqDiv.appendChild(marker);
+                        }
+                        sqDiv.onclick = () => clickHandler(sqName);
+                    }
+
+                    layer.appendChild(sqDiv);
+                }
+            }
+        }
+
+        window.addEventListener('orientationchange', () => setTimeout(resizeAll3DBoards, 220));
+        window.addEventListener('resize', () => {
+            if (renderMode === '3d') resizeAll3DBoards();
+        });
 
         function toggleCameraView() {
             cameraViewMode = cameraViewMode === '3d' ? 'top' : '3d';
@@ -2215,11 +2575,22 @@
                     return null;
                 };
 
+                this.activePointers = new Set();
+                this.wasMultiTouch = false;
+
+                dom.addEventListener('contextmenu', (ev) => ev.preventDefault());
+
                 dom.addEventListener('pointerdown', (ev) => {
                     if (ev.button !== 0 && ev.pointerType === 'mouse') return;
+                    this.activePointers.add(ev.pointerId);
+                    if (this.activePointers.size > 1) {
+                        this.wasMultiTouch = true;
+                        this._pendingPieceClick = null;
+                        return;
+                    }
+                    this.wasMultiTouch = false;
                     this.downPos = { x: ev.clientX, y: ev.clientY };
                     this.downTime = performance.now();
-                    // Si el usuario pulsa sobre el tablero para seleccionar/mover, evitamos que OrbitControls arrastre por error en clics cortos
                     if (this.interactive) {
                         const sq = hitTestSquare(ev);
                         if (sq && (this.pieces[sq] || (this.selectedSquare && this.indicators.some(ind => ind.userData.square === sq)))) {
@@ -2230,13 +2601,26 @@
                     }
                 });
 
+                dom.addEventListener('pointercancel', (ev) => {
+                    this.activePointers.delete(ev.pointerId);
+                    this._pendingPieceClick = null;
+                });
+
                 dom.addEventListener('pointerup', (ev) => {
+                    this.activePointers.delete(ev.pointerId);
+                    if (this.wasMultiTouch) {
+                        if (this.activePointers.size === 0) this.wasMultiTouch = false;
+                        return;
+                    }
                     if (!this.interactive) return;
                     if (ev.button !== 0 && ev.pointerType === 'mouse') return;
                     const dist = Math.hypot(ev.clientX - this.downPos.x, ev.clientY - this.downPos.y);
                     const elapsed = performance.now() - this.downTime;
-                    // Tolerancia amplia (18px o toque rápido < 280ms con < 24px) para mover piezas con total facilidad
-                    if (dist > 18 && !(elapsed < 280 && dist < 24)) {
+                    // Tolerancia táctil optimizada para tablets, Chromebooks táctiles y PDI
+                    const isTouch = ev.pointerType === 'touch';
+                    const maxDist = isTouch ? 28 : 18;
+                    const quickMaxDist = isTouch ? 36 : 24;
+                    if (dist > maxDist && !(elapsed < 300 && dist < quickMaxDist)) {
                         this._pendingPieceClick = null;
                         return;
                     }
@@ -2711,6 +3095,7 @@
             { id: 'speed_master', icon: '⚡', title: 'Rayo del Tinto', desc: 'Gana una partida en menos de 20 jugadas o en menos de 3 minutos.' },
             { id: 'frequent_player', icon: '🔥', title: 'Jugador Constante', desc: 'Completa al menos 5 partidas en el club.' },
             { id: 'profe_beater', icon: '🚀', title: 'Reto Superado', desc: 'Vence a La Profe PerdIA en nivel Intermedio o Difícil.' },
+            { id: 'blitz_hero', icon: '⚡', title: 'Héroe Contrarreloj', desc: 'Gana un reto rápido en el apartado Ponme a Prueba.' },
             { id: 'point_collector', icon: '👑', title: 'Maestro de los 500 Puntos', desc: 'Acumula 500 puntos o más en el Salón de la Fama.' }
         ];
 
@@ -2805,7 +3190,8 @@
             if (isWin && cleanVictory) unlock('clean_win');
             if (isWin && (playerMoves <= 20 || gameSecs <= 180)) unlock('speed_master');
             if (userStats.gamesPlayed >= 5) unlock('frequent_player');
-            if (isWin && gameMode === 'ai' && (aiDiff === 'medium' || aiDiff === 'hard')) unlock('profe_beater');
+            if (isWin && (gameMode === 'ai' || gameMode === 'challenge') && (aiDiff === 'medium' || aiDiff === 'hard')) unlock('profe_beater');
+            if (isWin && gameMode === 'challenge') unlock('blitz_hero');
             if (totalPts >= 500) unlock('point_collector');
 
             saveUserStats();
@@ -4085,7 +4471,7 @@
                         ts: lastSeenReactionTs
                     }
                 });
-            } else if (gameMode === 'ai') {
+            } else if (gameMode === 'ai' || gameMode === 'challenge') {
                 setTimeout(() => {
                     const replies = [
                         ['👏', '¡Gracias! ¡Qué bien juegas!'],
@@ -4294,6 +4680,18 @@
                 dispB.textContent = activeTurn === 'b' ? formatTime(turnRemaining) : formatTime(turnTimeLimit);
                 const pct = Math.max(0, (turnRemaining / turnTimeLimit) * 100);
                 document.getElementById('turn-countdown-bar').style.width = pct + '%';
+
+                if (gameMode === 'challenge') {
+                    const bigT = document.getElementById('challenge-big-timer');
+                    if (bigT) {
+                        bigT.textContent = `${Math.max(0, turnRemaining)}s`;
+                        if (activeTurn === 'w' && turnRemaining <= 3) {
+                            bigT.className = 'font-cyber font-black text-lg sm:text-xl px-2.5 py-0.5 rounded-xl bg-rose-950 border-2 border-rose-400 text-rose-200 min-w-[54px] text-center animate-pulse';
+                        } else {
+                            bigT.className = 'font-cyber font-black text-lg sm:text-xl px-2.5 py-0.5 rounded-xl bg-slate-950/90 border border-amber-400/60 text-amber-300 min-w-[54px] text-center';
+                        }
+                    }
+                }
             } else {
                 dispW.textContent = formatTime(whiteTotalSeconds);
                 dispB.textContent = formatTime(blackTotalSeconds);
@@ -4307,6 +4705,25 @@
                 if (moves.length > 0) {
                     const m = moves[Math.floor(Math.random() * moves.length)];
                     executeDualMove(m.from, m.to);
+                }
+            } else if (gameMode === 'challenge' && activeTurn === myColor) {
+                challengeLives = Math.max(0, challengeLives - 1);
+                challengeStreak = 0;
+                updateChallengeHud();
+                playSimpleTone(210, 0.22, 'sawtooth');
+
+                if (challengeLives <= 0) {
+                    stopGameClock();
+                    setProfeMessage("⏱️ ¡Se agotaron tus 3 vidas de tiempo! ¡Gran esfuerzo contrarreloj!");
+                    finishGameAndRecordScore(false, false, 'timeout');
+                    return;
+                }
+
+                const moves = game.moves({ verbose: true });
+                if (moves.length > 0) {
+                    const m = moves[Math.floor(Math.random() * moves.length)];
+                    executeMove(m.from, m.to, true);
+                    setProfeMessage(`⏱️ ¡Tiempo agotado! Pierdes 1 vida (te quedan ${challengeLives} ❤️). ¡Rápido!`);
                 }
             } else if (activeTurn === myColor) {
                 const moves = game.moves({ verbose: true });
@@ -4431,43 +4848,58 @@
             const lastMove = history.length > 0 ? history[history.length - 1] : null;
 
             if (dualLayoutMode === 'face1') {
-                const b3d = ensureBoard3D('board-single-dual', {
-                    orientation: 'w',
-                    onSquareSelect: (sq) => onDualSquareClick(sq, game.turn())
-                });
-                b3d.syncState(game, {
-                    selectedSquare,
-                    legalMoves,
-                    lastMove,
-                    animateMove: animatedMove,
-                    isActive: true
-                });
-                b3d.resize();
+                const el = document.getElementById('board-single-dual');
+                if (el) el.classList.toggle('mode-2d', renderMode === '2d');
+                if (renderMode === '2d') {
+                    render2DBoardLayer('board-single-dual-2d', 'w', (sq) => onDualSquareClick(sq, game.turn()), { isActive: true, flipBlack: true });
+                } else {
+                    const b3d = ensureBoard3D('board-single-dual', {
+                        orientation: 'w',
+                        onSquareSelect: (sq) => onDualSquareClick(sq, game.turn())
+                    });
+                    b3d.syncState(game, {
+                        selectedSquare,
+                        legalMoves,
+                        lastMove,
+                        animateMove: animatedMove,
+                        isActive: true
+                    });
+                    b3d.resize();
+                }
             } else {
-                const bP1 = ensureBoard3D('board-p1', {
-                    orientation: 'w',
-                    onSquareSelect: (sq) => onDualSquareClick(sq, 'w')
-                });
-                const bP2 = ensureBoard3D('board-p2', {
-                    orientation: 'b',
-                    onSquareSelect: (sq) => onDualSquareClick(sq, 'b')
-                });
-                bP1.syncState(game, {
-                    selectedSquare,
-                    legalMoves,
-                    lastMove,
-                    animateMove: animatedMove,
-                    isActive: turn === 'w'
-                });
-                bP2.syncState(game, {
-                    selectedSquare,
-                    legalMoves,
-                    lastMove,
-                    animateMove: animatedMove,
-                    isActive: turn === 'b'
-                });
-                bP1.resize();
-                bP2.resize();
+                const el1 = document.getElementById('board-p1');
+                const el2 = document.getElementById('board-p2');
+                if (el1) el1.classList.toggle('mode-2d', renderMode === '2d');
+                if (el2) el2.classList.toggle('mode-2d', renderMode === '2d');
+                if (renderMode === '2d') {
+                    render2DBoardLayer('board-p1-2d', 'w', (sq) => onDualSquareClick(sq, 'w'), { isActive: turn === 'w' });
+                    render2DBoardLayer('board-p2-2d', 'b', (sq) => onDualSquareClick(sq, 'b'), { isActive: turn === 'b' });
+                } else {
+                    const bP1 = ensureBoard3D('board-p1', {
+                        orientation: 'w',
+                        onSquareSelect: (sq) => onDualSquareClick(sq, 'w')
+                    });
+                    const bP2 = ensureBoard3D('board-p2', {
+                        orientation: 'b',
+                        onSquareSelect: (sq) => onDualSquareClick(sq, 'b')
+                    });
+                    bP1.syncState(game, {
+                        selectedSquare,
+                        legalMoves,
+                        lastMove,
+                        animateMove: animatedMove,
+                        isActive: turn === 'w'
+                    });
+                    bP2.syncState(game, {
+                        selectedSquare,
+                        legalMoves,
+                        lastMove,
+                        animateMove: animatedMove,
+                        isActive: turn === 'b'
+                    });
+                    bP1.resize();
+                    bP2.resize();
+                }
             }
         }
 
@@ -4534,9 +4966,96 @@
         }
 
         // =========================================================================
-        // 10. PARTIDAS INDIVIDUALES 3D (IA Y ONLINE P2P), REWARDS E HISTORIAL COMPLETO
+        // 10. PARTIDAS INDIVIDUALES 3D/2D (IA, PONME A PRUEBA Y ONLINE P2P)
         // =========================================================================
+        const CHALLENGE_TIERS = {
+            spark: {
+                name: 'Chispa Rápida',
+                secs: 15,
+                aiLevel: 'easy',
+                basePts: 80,
+                rivalTitle: '⚡ Profe PerdIA (Chispa 15s)',
+                subtitle: 'Ponme a Prueba • 15s/jugada • +80 pts'
+            },
+            flash: {
+                name: 'Relámpago del Tinto',
+                secs: 10,
+                aiLevel: 'medium',
+                basePts: 150,
+                rivalTitle: '⚡ Profe PerdIA (Relámpago 10s)',
+                subtitle: 'Ponme a Prueba • 10s/jugada • +150 pts'
+            },
+            supernova: {
+                name: 'Modo Supernova',
+                secs: 5,
+                aiLevel: 'hard',
+                basePts: 250,
+                rivalTitle: '🚀 Profe PerdIA (Supernova 5s)',
+                subtitle: 'Ponme a Prueba • 5s/jugada • +250 pts'
+            }
+        };
+
+        let activeChallengeTier = null;
+        let challengeLives = 3;
+        let challengeStreak = 0;
+        let challengeMaxStreak = 0;
+        let challengeFastMoves = 0;
+        let savedTimeControlBeforeChallenge = null;
+
+        function openChallengeModal() {
+            document.getElementById('challenge-modal').classList.remove('hidden');
+            playSimpleTone(580, 0.08);
+        }
+
+        function closeChallengeModal() {
+            document.getElementById('challenge-modal').classList.add('hidden');
+        }
+
+        function updateChallengeHud() {
+            const hud = document.getElementById('challenge-hud');
+            if (!hud) return;
+            if (gameMode !== 'challenge' || !activeChallengeTier) {
+                hud.classList.add('hidden');
+                return;
+            }
+            hud.classList.remove('hidden');
+            const tier = CHALLENGE_TIERS[activeChallengeTier];
+            document.getElementById('challenge-hud-title').textContent = `⚡ PONME A PRUEBA • ${tier.name.toUpperCase()}`;
+            document.getElementById('challenge-streak-display').textContent = `🔥 ${challengeStreak} (máx. ${challengeMaxStreak})`;
+            document.getElementById('challenge-lives-display').textContent = '❤️'.repeat(challengeLives) + '🖤'.repeat(Math.max(0, 3 - challengeLives));
+        }
+
+        function startChallengeGame(tierId) {
+            const tier = CHALLENGE_TIERS[tierId] || CHALLENGE_TIERS.spark;
+            if (!currentUser) {
+                const nameEl = document.getElementById('input-name');
+                const gradeEl = document.getElementById('input-grade');
+                const rawName = (nameEl && nameEl.value.trim()) || 'Jugador/a';
+                const grade = (gradeEl && gradeEl.value) || '3º Primaria';
+                currentUser = `${rawName} (${grade})`;
+                document.getElementById('badge-name').textContent = currentUser;
+                document.getElementById('user-badge').classList.remove('hidden');
+                document.getElementById('user-badge').classList.add('flex');
+            }
+            savedTimeControlBeforeChallenge = turnTimeLimit;
+            turnTimeLimit = tier.secs;
+            gameMode = 'challenge';
+            activeChallengeTier = tierId;
+            aiLevel = tier.aiLevel;
+            myColor = 'w';
+            challengeLives = 3;
+            challengeStreak = 0;
+            challengeMaxStreak = 0;
+            challengeFastMoves = 0;
+
+            setupGameScreen(tier.rivalTitle, tier.subtitle);
+            document.getElementById('btn-undo').classList.add('hidden');
+            updateChallengeHud();
+            setProfeMessage(`⚡ ¡Reto ${tier.name}! Tienes ${tier.secs} segundos por jugada y 3 corazones. ¡Demuestra tus reflejos!`);
+        }
+
         function startAiGame(level) {
+            activeChallengeTier = null;
             gameMode = 'ai';
             aiLevel = level;
             myColor = 'w';
@@ -4547,6 +5066,7 @@
             };
             setupGameScreen(titles[level][0], titles[level][1]);
             document.getElementById('btn-undo').classList.toggle('hidden', level === 'hard');
+            updateChallengeHud();
         }
 
         function setupGameScreen(rivalName, rivalSubtitle) {
@@ -4563,21 +5083,37 @@
             document.getElementById('pace-badge').textContent = turnTimeLimit > 0 ? `⏱️ ${turnTimeLimit}s / jugada` : '♾️ Libre';
             document.getElementById('move-history').innerHTML = '<span class="text-slate-500">Aún no hay movimientos...</span>';
             document.getElementById('reaction-overlay').innerHTML = '';
-            setProfeMessage('¡Partida 3D iniciada! Toca una ficha para ver tus indicadores 3D disponibles.');
+            setProfeMessage(`¡Partida iniciada en modo ${renderMode.toUpperCase()}! Toca una ficha para ver tus movimientos.`);
 
+            updateChallengeHud();
             showScreen('game');
-            const b3d = ensureBoard3D('board', {
-                orientation: myColor,
-                onSquareSelect: (sq) => onSquareClick(sq)
-            });
-            b3d.setOrientation(myColor, false);
+            const boardEl = document.getElementById('board');
+            if (boardEl) boardEl.classList.toggle('mode-2d', renderMode === '2d');
+            if (renderMode === '3d') {
+                const b3d = ensureBoard3D('board', {
+                    orientation: myColor,
+                    onSquareSelect: (sq) => onSquareClick(sq)
+                });
+                b3d.setOrientation(myColor, false);
+            }
             renderBoard();
             startGameClock();
+        }
+
+        function restoreTimeControlIfChallenge() {
+            if (savedTimeControlBeforeChallenge !== null) {
+                turnTimeLimit = savedTimeControlBeforeChallenge;
+                savedTimeControlBeforeChallenge = null;
+            }
+            activeChallengeTier = null;
+            const hud = document.getElementById('challenge-hud');
+            if (hud) hud.classList.add('hidden');
         }
 
         function confirmExitGame() {
             if (confirm('¿Seguro que quieres salir de la partida actual?')) {
                 stopGameClock();
+                restoreTimeControlIfChallenge();
                 if (roomRef) { roomRef.off(); roomRef = null; }
                 showScreen('lobby');
                 startClassicalMusic();
@@ -4585,26 +5121,33 @@
         }
 
         function renderBoard(animatedMove = null) {
-            const b3d = ensureBoard3D('board', {
-                orientation: myColor,
-                onSquareSelect: (sq) => onSquareClick(sq)
-            });
-            const history = game.history({ verbose: true });
-            const lastMove = history.length > 0 ? history[history.length - 1] : null;
-            b3d.syncState(game, {
-                selectedSquare,
-                legalMoves,
-                lastMove,
-                animateMove: animatedMove,
-                isActive: true
-            });
-            b3d.resize();
+            const boardEl = document.getElementById('board');
+            if (boardEl) boardEl.classList.toggle('mode-2d', renderMode === '2d');
+
+            if (renderMode === '2d') {
+                render2DBoardLayer('board-2d', myColor, (sq) => onSquareClick(sq), { isActive: true });
+            } else {
+                const b3d = ensureBoard3D('board', {
+                    orientation: myColor,
+                    onSquareSelect: (sq) => onSquareClick(sq)
+                });
+                const history = game.history({ verbose: true });
+                const lastMove = history.length > 0 ? history[history.length - 1] : null;
+                b3d.syncState(game, {
+                    selectedSquare,
+                    legalMoves,
+                    lastMove,
+                    animateMove: animatedMove,
+                    isActive: true
+                });
+                b3d.resize();
+            }
             updateTurnUI();
         }
 
         function onSquareClick(sqName) {
             if (game.game_over()) return;
-            if (gameMode === 'ai' && game.turn() !== 'w') return;
+            if ((gameMode === 'ai' || gameMode === 'challenge') && game.turn() !== 'w') return;
             if (gameMode === 'p2p' && game.turn() !== myColor) return;
 
             const moveAttempt = legalMoves.find(m => m.to === sqName);
@@ -4627,6 +5170,8 @@
         }
 
         function executeMove(from, to, isAuto = false) {
+            const movingColor = game.turn();
+            const remainingBeforeMove = turnRemaining;
             const move = game.move({ from, to, promotion: 'q' });
             if (!move) return;
 
@@ -4634,6 +5179,18 @@
             legalMoves = [];
             moveCount = game.history().length;
             document.getElementById('live-moves').textContent = Math.ceil(moveCount / 2);
+
+            if (gameMode === 'challenge' && movingColor === myColor && !isAuto) {
+                if (remainingBeforeMove >= Math.ceil(turnTimeLimit / 2)) {
+                    challengeStreak++;
+                    challengeFastMoves++;
+                    if (challengeStreak > challengeMaxStreak) challengeMaxStreak = challengeStreak;
+                    if (challengeStreak >= 3) playSimpleTone(740 + Math.min(challengeStreak, 6) * 40, 0.09, 'triangle');
+                } else {
+                    challengeStreak = 0;
+                }
+                updateChallengeHud();
+            }
 
             playWoodClickAndClockPap();
             resetTurnTimer();
@@ -4653,10 +5210,13 @@
             if (!isAuto) {
                 if (game.in_check()) setProfeMessage("🔥 ¡JAQUE! El Rey está en peligro.");
                 else if (move.captured) setProfeMessage("💥 ¡Buena captura! Has ganado ventaja.");
+                else if (gameMode === 'challenge' && challengeStreak >= 3 && movingColor === myColor) {
+                    setProfeMessage(`⚡ ¡Racha rápida de ${challengeStreak} jugadas! ¡Sigue así!`);
+                }
             }
 
-            if (gameMode === 'ai' && game.turn() === 'b') {
-                setTimeout(makeAiMove, 520);
+            if ((gameMode === 'ai' || gameMode === 'challenge') && game.turn() === 'b') {
+                setTimeout(makeAiMove, gameMode === 'challenge' ? 320 : 520);
             }
         }
 
@@ -4767,18 +5327,25 @@
             return true;
         }
 
-        function finishGameAndRecordScore(isWin, isDraw) {
+        function finishGameAndRecordScore(isWin, isDraw, endReason = 'normal') {
             const playerMoves = Math.max(1, Math.ceil(moveCount / 2));
             let basePts = 15;
-            if (isWin) {
+            if (gameMode === 'challenge' && activeChallengeTier) {
+                const tier = CHALLENGE_TIERS[activeChallengeTier];
+                if (isWin) basePts = tier.basePts;
+                else if (isDraw) basePts = Math.round(tier.basePts * 0.45);
+                else basePts = Math.min(35, 10 + playerMoves * 2);
+            } else if (isWin) {
                 if (gameMode === 'ai') basePts = aiLevel === 'easy' ? 50 : aiLevel === 'medium' ? 100 : 200;
                 else basePts = 100;
             } else if (isDraw) {
                 basePts = 40;
             }
 
+            const streakBonus = gameMode === 'challenge' ? Math.min(100, challengeFastMoves * 5) : 0;
             const speedBonus = (isWin && (playerMoves <= 20 || totalGameSeconds <= 300)) ? 30 : 0;
-            const totalEarned = basePts + speedBonus;
+            const totalBonus = speedBonus + streakBonus;
+            const totalEarned = basePts + totalBonus;
 
             let record = leaderboardData.find(p => p.name === currentUser);
             if (!record) {
@@ -4833,11 +5400,16 @@
                 rewardAlert.classList.add('hidden');
             }
 
-            document.getElementById('result-emoji').textContent = isWin ? '🏆' : (isDraw ? '🤝' : '👏');
-            document.getElementById('result-title').textContent = isWin ? '¡VICTORIA MAGISTRAL!' : (isDraw ? '¡TABLAS!' : '¡BUEN INTENTO!');
-            document.getElementById('result-subtitle').textContent = isWin ? '¡Has dado Jaque Mate y sumas puntos!' : '¡Sigue practicando en la Academia!';
+            const isTimeout = endReason === 'timeout';
+            document.getElementById('result-emoji').textContent = isWin ? '🏆' : (isTimeout ? '⏱️' : (isDraw ? '🤝' : '👏'));
+            document.getElementById('result-title').textContent = isWin
+                ? (gameMode === 'challenge' ? '¡RETO SUPERADO!' : '¡VICTORIA MAGISTRAL!')
+                : (isTimeout ? '¡TIEMPO AGOTADO!' : (isDraw ? '¡TABLAS!' : '¡BUEN INTENTO!'));
+            document.getElementById('result-subtitle').textContent = isWin
+                ? '¡Has dado Jaque Mate y sumas puntos!'
+                : (isTimeout ? `Racha máxima: 🔥 ${challengeMaxStreak} jugadas rápidas` : '¡Sigue practicando en la Academia!');
             document.getElementById('res-base-pts').textContent = `+${basePts} pts`;
-            document.getElementById('res-bonus-pts').textContent = speedBonus > 0 ? `+${speedBonus} pts ⚡` : '0 pts';
+            document.getElementById('res-bonus-pts').textContent = totalBonus > 0 ? `+${totalBonus} pts ⚡` : '0 pts';
             document.getElementById('res-stats').textContent = `${formatTime(totalGameSeconds)} • ${playerMoves} jugadas`;
             document.getElementById('res-total-pts').textContent = `+${totalEarned} PTS`;
             document.getElementById('res-rank-banner').textContent = `📊 ¡Ahora ocupas el Puesto #${newRank} del colegio con ${record.points} pts!`;
@@ -4848,6 +5420,7 @@
 
         function closeResultAndGoLobby() {
             document.getElementById('result-modal').classList.add('hidden');
+            restoreTimeControlIfChallenge();
             if (roomRef) { roomRef.off(); roomRef = null; }
             showScreen('lobby');
             startClassicalMusic();
@@ -4954,6 +5527,7 @@
         }
 
         applyBoardTheme(currentBoardTheme);
+        setRenderMode(renderMode, false);
         listenToFirebaseProfiles();
         listenToFirebaseLeaderboard();
         renderLeaderboard();
