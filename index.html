@@ -5410,6 +5410,15 @@
             }
         }
 
+        let onlineLobbyPeers = {};
+        let lobbyListenersBound = false;
+
+        function escapeHtmlText(str) {
+            return String(str || '').replace(/[&<>"']/g, (ch) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
+
         function listenToFirebaseLobby() {
             const container = document.getElementById('waiting-list');
             if (!useFirebase) {
@@ -5417,9 +5426,21 @@
                 return;
             }
 
+            if (lobbyListenersBound) return;
+            lobbyListenersBound = true;
+
+            db.ref('lobby').off();
             db.ref('lobby').on('value', (snapshot) => {
                 const data = snapshot.val() || {};
-                const entries = Object.entries(data).filter(([id, val]) => id !== userId && val && val.name);
+                const now = Date.now();
+                onlineLobbyPeers = {};
+                const entries = Object.entries(data).filter(([id, val]) => {
+                    if (id === userId || !val || !val.name) return false;
+                    // Ignorar entradas fantasma antiguas (> 30 min) si algún dispositivo perdió conexión abruptamente
+                    if (val.timestamp && (now - val.timestamp) > 30 * 60 * 1000) return false;
+                    onlineLobbyPeers[id] = val;
+                    return true;
+                });
                 if (entries.length === 0) {
                     container.innerHTML = `<div class="text-center text-xs text-slate-400 py-4 bg-slate-900/60 rounded-xl border border-dashed border-cyan-500/30">Nadie esperando ahora mismo. ¡Pulsa el botón para esperar a un compañero!</div>`;
                     return;
@@ -5429,17 +5450,18 @@
                         <div class="flex items-center gap-2.5">
                             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                             <div>
-                                <span class="font-bold text-white text-sm block">${peer.name}</span>
+                                <span class="font-bold text-white text-sm block">${escapeHtmlText(peer.name)}</span>
                                 <span class="text-[10px] text-cyan-300">${peer.timeControl > 0 ? '⏱️ ' + peer.timeControl + 's/jugada' : '♾️ Sin límite'}</span>
                             </div>
                         </div>
-                        <button onclick="challengeOnlinePeer('${id}', '${peer.name}', ${peer.timeControl || 0})" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-cyber text-xs font-black px-3 py-1.5 rounded-lg transition cursor-pointer">
+                        <button onclick="challengeOnlinePeerById('${id}')" class="touch-target bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-cyber text-xs font-black px-3 py-1.5 rounded-lg transition cursor-pointer">
                             RETAR ⚔️
                         </button>
                     </div>
                 `).join('');
             });
 
+            db.ref('challenges/' + userId).off();
             db.ref('challenges/' + userId).on('value', (snap) => {
                 const challenge = snap.val();
                 if (challenge && challenge.roomId) {
@@ -5448,6 +5470,12 @@
                     joinOnlineRoom(challenge.roomId, challenge.challengerName, 'b', challenge.timeControl || 0);
                 }
             });
+        }
+
+        function challengeOnlinePeerById(peerId) {
+            const peer = onlineLobbyPeers[peerId];
+            if (!peer) return;
+            challengeOnlinePeer(peerId, peer.name, peer.timeControl || 0);
         }
 
         function startWaiting() {
@@ -5474,6 +5502,8 @@
         function challengeOnlinePeer(peerId, peerName, peerTimeControl) {
             if (!useFirebase) return;
             cancelWaiting();
+            // Retirar al rival de la lista de espera para evitar retos duplicados
+            db.ref('lobby/' + peerId).remove();
             const newRoomId = 'room_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
             const tc = peerTimeControl || turnTimeLimit;
             db.ref('rooms/' + newRoomId).set({
@@ -5482,7 +5512,8 @@
                 white: currentUser,
                 black: peerName,
                 timeControl: tc,
-                reaction: null
+                reaction: null,
+                abandonedBy: null
             });
             db.ref('challenges/' + peerId).set({
                 roomId: newRoomId,
@@ -5493,17 +5524,30 @@
         }
 
         function joinOnlineRoom(rId, opponentName, color, tc) {
+            if (roomRef) {
+                roomRef.off();
+                roomRef = null;
+            }
+            activeChallengeTier = null;
             gameMode = 'p2p';
             myColor = color;
             activeRoomId = rId;
             turnTimeLimit = tc;
             lastSeenReactionTs = Date.now();
             setupGameScreen(opponentName, color === 'w' ? 'Juegas con Blancas (Online)' : 'Juegas con Negras (Online)');
+            document.getElementById('btn-undo').classList.add('hidden');
+            // Asegurar que los nombres en las cajas de reloj correspondan a Blancas (w) y Negras (b)
+            document.getElementById('my-game-name').textContent = color === 'w' ? `⚪ ${currentUser}` : `⚪ ${opponentName}`;
+            document.getElementById('rival-name').textContent = color === 'w' ? `⚫ ${opponentName}` : `⚫ ${currentUser}`;
 
             roomRef = db.ref('rooms/' + rId);
             roomRef.on('value', (snap) => {
                 const room = snap.val();
                 if (!room) return;
+
+                if (room.abandonedBy && room.abandonedBy !== currentUser && !game.game_over()) {
+                    setProfeMessage(`👋 ${room.abandonedBy} ha salido de la partida online.`);
+                }
 
                 if (room.pgn && room.pgn !== game.pgn()) {
                     game.load_pgn(room.pgn);
@@ -5604,10 +5648,11 @@
         // =========================================================================
         function listenToFirebaseLeaderboard() {
             if (!useFirebase) return;
+            db.ref('leaderboard').off();
             db.ref('leaderboard').on('value', (snap) => {
                 const data = snap.val();
                 if (data) {
-                    leaderboardData = Object.values(data);
+                    leaderboardData = Object.values(data).filter(p => p && typeof p.name === 'string' && p.name.trim() && Number.isFinite(Number(p.points)));
                     saveLeaderboardLocally();
                     renderLeaderboard();
                 }
@@ -5635,9 +5680,9 @@
             const onHome = !document.getElementById('screen-login').classList.contains('hidden');
             const filterEl = document.getElementById(onHome ? 'home-filter-grade' : 'filter-grade') || document.getElementById('filter-grade');
             const gradeFilter = filterEl ? filterEl.value : 'ALL';
-            let list = [...leaderboardData];
+            let list = leaderboardData.filter(p => p && typeof p.name === 'string' && p.name.trim() && Number.isFinite(Number(p.points)));
             if (gradeFilter !== 'ALL') list = list.filter(p => p.name.includes(gradeFilter));
-            if (currentLeaderboardTab === 'points') list.sort((a, b) => b.points - a.points);
+            if (currentLeaderboardTab === 'points') list.sort((a, b) => Number(b.points) - Number(a.points));
             else list.sort((a, b) => (a.bestTime || 9999) - (b.bestTime || 9999));
 
             const rowsHtml = list.length === 0
@@ -6195,6 +6240,9 @@
             if (confirm('¿Seguro que quieres salir de la partida actual?')) {
                 stopGameClock();
                 restoreTimeControlIfChallenge();
+                if (gameMode === 'p2p' && roomRef) {
+                    try { roomRef.update({ abandonedBy: currentUser || 'Rival' }); } catch (e) {}
+                }
                 if (roomRef) { roomRef.off(); roomRef = null; }
                 showScreen('lobby');
                 startClassicalMusic();
