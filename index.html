@@ -865,6 +865,11 @@
                 </div>
                 <h2 class="font-cyber text-2xl sm:text-3xl font-black text-white neon-text-cyan tracking-wide">ARENA DE AJEDREZ 3D &amp; 2D</h2>
                 <p class="text-cyan-200/85 text-sm mt-1">Pincha en los escudos para escuchar curiosidades y consejos con voz real 🎙️</p>
+                <div class="mt-2 inline-flex items-center gap-2 bg-slate-900/80 border border-emerald-400/40 px-3.5 py-1 rounded-full text-xs text-emerald-200 font-bold shadow-[0_0_12px_rgba(0,255,157,0.18)]" title="Contador global y permanente de visitas al Ciber-Club">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>👁️ Visitas totales al club:</span>
+                    <span id="home-visit-counter" class="font-cyber font-black text-cyan-300">...</span>
+                </div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-6">
@@ -1909,6 +1914,12 @@
                 <span>@profeperdIA</span>
             </a>
             <span class="text-cyan-300 font-bold">Cristina Méndez</span>
+            <span class="text-slate-500">•</span>
+            <span class="inline-flex items-center gap-1.5 bg-slate-900/85 border border-emerald-400/40 text-emerald-200 px-2.5 py-1 rounded-full font-bold" title="Contador general permanente de visitas">
+                <span>👁️</span>
+                <span>Visitas:</span>
+                <strong id="footer-visit-counter" class="font-cyber text-cyan-300">...</strong>
+            </span>
         </div>
     </footer>
 
@@ -6720,10 +6731,60 @@
             if (modal) modal.classList.add('hidden');
         }
 
+        // =========================================================================
+        // 13. CONTADOR GENERAL Y PERMANENTE DE VISITAS WEB (FIREBASE TRANSACCIÓN)
+        // =========================================================================
+        function updateVisitCounterDisplays(count) {
+            const formatted = Number(count || 0).toLocaleString('es-ES');
+            const homeEl = document.getElementById('home-visit-counter');
+            const footerEl = document.getElementById('footer-visit-counter');
+            if (homeEl) homeEl.textContent = formatted;
+            if (footerEl) footerEl.textContent = formatted;
+        }
+
+        function initGlobalVisitCounter() {
+            const cached = Number(localStorage.getItem('muelle_tinto_last_visits')) || 0;
+            if (cached > 0) updateVisitCounterDisplays(cached);
+
+            if (!useFirebase || !db) {
+                const localCount = cached + (sessionStorage.getItem('muelle_tinto_visit_counted') ? 0 : 1);
+                sessionStorage.setItem('muelle_tinto_visit_counted', '1');
+                localStorage.setItem('muelle_tinto_last_visits', String(localCount));
+                updateVisitCounterDisplays(localCount);
+                return;
+            }
+
+            const visitsRef = db.ref('stats/totalVisits');
+
+            // Escuchar en tiempo real el total acumulado para siempre
+            visitsRef.on('value', (snap) => {
+                const val = Number(snap.val()) || 0;
+                if (val > 0) {
+                    localStorage.setItem('muelle_tinto_last_visits', String(val));
+                    updateVisitCounterDisplays(val);
+                }
+            });
+
+            // Sumar +1 de forma atómica (nunca sobrescribe ni borra) una vez por sesión abierta
+            if (!sessionStorage.getItem('muelle_tinto_visit_counted')) {
+                sessionStorage.setItem('muelle_tinto_visit_counted', '1');
+                visitsRef.transaction((current) => {
+                    return (Number(current) || 0) + 1;
+                }, (error, committed, snap) => {
+                    if (!error && committed && snap) {
+                        const val = Number(snap.val()) || 1;
+                        localStorage.setItem('muelle_tinto_last_visits', String(val));
+                        updateVisitCounterDisplays(val);
+                    }
+                });
+            }
+        }
+
         applyBoardTheme(currentBoardTheme);
         setRenderMode(renderMode, false);
         initChessBuddies();
         initPwaInstallSupport();
+        initGlobalVisitCounter();
         listenToFirebaseProfiles();
         listenToFirebaseLeaderboard();
         renderLeaderboard();
